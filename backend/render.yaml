@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: crypto-dashboard-backend
+    env: node
+    plan: free
+    buildCommand: npm install --legacy-peer-deps
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 3001
+      - key: NODE_ENV
+        value: production

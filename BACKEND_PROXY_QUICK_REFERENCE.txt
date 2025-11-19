@@ -1,0 +1,189 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║            BACKEND PROXY ENDPOINTS - QUICK REFERENCE                        ║
+║                   For Frontend Data Fetching (No CORS Issues)                ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+🌐 BASE URL: http://localhost:3001
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣  HISTORICAL OHLCV DATA (Candles)
+
+Endpoint: POST /api/market-data/ohlc
+
+Request Body:
+{
+  "symbol": "BTCUSDT",      // Binance format (e.g., ETHUSDT, SOLUSDT)
+  "interval": 1,            // Minutes: 1=1m, 5=5m, 15=15m, 60=1h, 1440=1d
+  "exchange": "binance",    // Supported: kraken, binance, coinbase, okx
+  "limit": 100              // Optional: number of candles to fetch (default 100)
+}
+
+Response:
+{
+  "success": true,
+  "data": [
+    {
+      "timestamp": 1634567890000,
+      "open": 45000.50,
+      "high": 45500.00,
+      "low": 44800.25,
+      "close": 45200.75,
+      "volume": 1234567.89
+    },
+    ...
+  ],
+  "symbol": "BTCUSDT",
+  "exchange": "binance",
+  "interval": 1,
+  "timestamp": "2024-10-29T10:47:00.000Z"
+}
+
+Usage Example (React):
+```javascript
+const response = await axios.post('http://localhost:3001/api/market-data/ohlc', {
+  symbol: 'BTCUSDT',
+  interval: 1,      // 1 minute candles for scalping
+  exchange: 'binance',
+  limit: 100
+});
+
+const candles = response.data.data;  // Array of OHLCV data
+```
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+2️⃣  CURRENT TICKER DATA (Current Price & 24h Stats)
+
+Endpoint: POST /api/market-data/ticker
+
+Request Body:
+{
+  "symbol": "BTCUSDT",      // Binance format
+  "exchange": "binance"     // Supported: kraken, binance, coinbase, okx
+}
+
+Response:
+{
+  "success": true,
+  "data": {
+    "symbol": "BTCUSDT",
+    "lastPrice": 45200.75,
+    "priceChangePercent": 2.5,        // 24h % change
+    "priceChange": 1050.25,           // 24h absolute change
+    "volume": 123456789.50,           // 24h volume
+    "highPrice": 45500.00,            // 24h high
+    "lowPrice": 44800.25              // 24h low
+  }
+}
+
+Usage Example (React):
+```javascript
+const response = await axios.post('http://localhost:3001/api/market-data/ticker', {
+  symbol: 'BTCUSDT',
+  exchange: 'binance'
+});
+
+const price = response.data.data.lastPrice;           // 45200.75
+const change24h = response.data.data.priceChangePercent;  // 2.5
+```
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 INTERVAL CONVERSION REFERENCE
+
+String Format → Minutes:
+- "1m"   → 1
+- "5m"   → 5
+- "15m"  → 15
+- "1h"   → 60
+- "4h"   → 240
+- "1d"   → 1440
+
+For ScalpTradingPanel: Use interval=1 (1-minute candles)
+For general charts: Use interval=60 (1-hour candles)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔐 SYMBOL FORMATS BY EXCHANGE
+
+Binance:  BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT, XRPUSDT
+Coinbase: BTC-USD, ETH-USD, SOL-USD, BNB-USD, XRP-USD
+Kraken:   XXBTZUSD, XETHZUSD, SOLXUSD, BNBUSD, XRPUSD
+OKX:      BTC-USDT, ETH-USDT, SOL-USDT, BNB-USDT, XRP-USDT
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚡ ERROR HANDLING
+
+All endpoints return success: false on error:
+
+{
+  "success": false,
+  "error": "Detailed error message"
+}
+
+Common Errors:
+- "Symbol is required" → Missing symbol in request
+- "Binance API error: ..." → Binance API temporarily unavailable
+- Network timeout → Binance API took too long
+- "Unsupported exchange: xyz" → Exchange name misspelled or unsupported
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ VERIFICATION STEPS
+
+1. Start Backend:
+   cd backend && node server.js
+   Expected: "Server running on port 3001"
+
+2. Test in Browser Console:
+   ```javascript
+   fetch('http://localhost:3001/api/market-data/ohlc', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify({
+       symbol: 'BTCUSDT',
+       interval: 1,
+       exchange: 'binance'
+     })
+   }).then(r => r.json()).then(d => console.log(d));
+   ```
+   Expected: Array of candle data with timestamp, open, high, low, close, volume
+
+3. Test Current Data:
+   ```javascript
+   fetch('http://localhost:3001/api/market-data/ticker', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify({
+       symbol: 'BTCUSDT',
+       exchange: 'binance'
+     })
+   }).then(r => r.json()).then(d => console.log(d));
+   ```
+   Expected: Current price and 24h stats
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 PRODUCTION DEPLOYMENT
+
+For production, set environment variable:
+  export REACT_APP_API_URL=https://your-api-domain.com:3001
+
+The service will automatically use this URL instead of localhost:3001
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 IMPLEMENTATION IN OptimizedMarketDataService.js
+
+All methods automatically use backend proxy:
+- getHistoricalDataOptimized() → /api/market-data/ohlc
+- getCurrentDataOptimized() → /api/market-data/ticker  
+- getBatchData() → /api/market-data/ticker (multiple calls)
+- getAllCryptoData() → /api/market-data/ticker (batch)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Last Updated: 2024-10-29
+Status: ✅ PRODUCTION READY

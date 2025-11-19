@@ -1,0 +1,180 @@
+═══════════════════════════════════════════════════════════════════════════════
+ 🏦 MULTI-EXCHANGE SUPPORT - QUICK REFERENCE CARD
+═══════════════════════════════════════════════════════════════════════════════
+
+📍 STARTUP CHECKLIST
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1. Start Backend:       npm run bot                                          │
+│ 2. Open Dashboard:      npm run dev                                          │
+│ 3. Select Infinite Monitor from Panels tab                                  │
+│ 4. Click Exchange Button: [KRAKEN] [BINANCE] [COINBASE] [OKX]             │
+│ 5. Enable Auto-Signals:  🚀 Auto-Signal ON                                 │
+│ 6. Set Confidence:       Adjust slider (default 55%)                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+ EXCHANGE SYMBOL FORMATS
+═══════════════════════════════════════════════════════════════════════════════
+
+🔶 KRAKEN (Format: X[ASSET]ZUSD)
+   • XXBTZUSD   → EUR/USD     (Bitcoin)
+   • XETHZUSD   → GBP/USD     (Ethereum)
+   • XXRPZUSD   → NZD/USD     (Ripple)
+   • XLTCZUSD   → USD/CAD     (Litecoin)
+   • XZECZUSD   → AUD/USD     (Zcash)
+   • DOTUSD     → EUR/GBP     (Polkadot)
+
+🟡 BINANCE (Format: [ASSET]USDT)
+   • BTCUSDT    → EUR/USD
+   • ETHUSDT    → GBP/USD
+   • BNBUSDT    → USD/JPY
+   • XRPUSDT    → NZD/USD
+   • ADAUSDT    → USD/CAD
+   • SOLUSDT    → AUD/USD
+   • DOGEUSDT   → EUR/GBP
+   • LTCUSDT    → GBP/JPY
+
+🔵 COINBASE (Format: [ASSET]-USD)
+   • BTC-USD    → EUR/USD
+   • ETH-USD    → GBP/USD
+   • LINK-USD   → USD/JPY
+   • XRP-USD    → NZD/USD
+   • ADA-USD    → USD/CAD
+   • SOL-USD    → AUD/USD
+   • DOGE-USD   → EUR/GBP
+   • LTC-USD    → GBP/JPY
+
+🟠 OKX (Format: [ASSET]-USDT)
+   • BTC-USDT   → EUR/USD
+   • ETH-USDT   → GBP/USD
+   • BNB-USDT   → USD/JPY
+   • XRP-USDT   → NZD/USD
+   • ADA-USDT   → USD/CAD
+   • SOL-USDT   → AUD/USD
+   • DOGE-USDT  → EUR/GBP
+   • LTC-USDT   → GBP/JPY
+
+═══════════════════════════════════════════════════════════════════════════════
+ CONNECTION STATUS GUIDE
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ GREEN (LIVE)
+   Message: ✅ Connected to BINANCE via backend (2 symbols)
+   Status:  Ready for trading
+   Action:  Monitor is running, signals will emit based on analysis
+
+⟳ YELLOW (CONNECTING)
+   Message: ⟳ Fetching KRAKEN OHLC data via backend...
+   Status:  Fetching historical data
+   Action:  Wait 2-5 seconds for connection to complete
+
+🔴 RED (OFFLINE)
+   Message: 🔴 Backend not running on localhost:3001 - Start with: npm run bot
+   Status:  Connection failed
+   Action:  Start backend server immediately
+
+═══════════════════════════════════════════════════════════════════════════════
+ TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════════════════
+
+Issue                          | Solution
+───────────────────────────────┼──────────────────────────────────────────
+Backend not running            | Open PowerShell → cd f:\crypto-dashboard
+                               | → npm run bot
+───────────────────────────────┼──────────────────────────────────────────
+Timeout connecting             | Check internet connection, try again
+───────────────────────────────┼──────────────────────────────────────────
+CORS error                     | Restart backend (npm run bot)
+───────────────────────────────┼──────────────────────────────────────────
+No symbols showing             | Click exchange button first
+───────────────────────────────┼──────────────────────────────────────────
+No signals emitting            | 1. Enable Auto-Signal ON
+                               | 2. Check confidence level (should be 0-100%)
+                               | 3. Verify analysis confidence is high enough
+───────────────────────────────┼──────────────────────────────────────────
+Exchange button not responding | Refresh page (F5), restart dashboard
+
+═══════════════════════════════════════════════════════════════════════════════
+ BROWSER CONSOLE TESTS
+═══════════════════════════════════════════════════════════════════════════════
+
+Test if backend is running:
+
+fetch('http://localhost:3001/api/market-data/ohlc', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ 
+    symbol: 'BTCUSDT', 
+    interval: 1, 
+    exchange: 'binance' 
+  })
+}).then(r => r.json())
+  .then(d => console.log(d.success ? '✅ CONNECTED' : '❌ ERROR', d.data?.length))
+  .catch(e => console.log('❌ BACKEND DOWN:', e.message));
+
+═══════════════════════════════════════════════════════════════════════════════
+ KEY FILES
+═══════════════════════════════════════════════════════════════════════════════
+
+Frontend:
+  • src/components/InfiniteCapabilitiesMonitor.jsx
+    → Lines 90-148: Exchange definitions and symbol mappings
+    → Lines 798-856: Exchange selector UI
+    → Lines 870-924: Dynamic symbol grid
+
+Backend:
+  • backend/server.js
+    → Lines 1030-1175: Multi-exchange OHLC endpoint
+    → Switch statement handles each exchange format
+
+Documentation:
+  • MULTI_EXCHANGE_SETUP.md           (User guide)
+  • MULTI_EXCHANGE_IMPLEMENTATION.md   (Technical details)
+  • MULTI_EXCHANGE_QUICK_REFERENCE.txt (This file)
+
+═══════════════════════════════════════════════════════════════════════════════
+ FEATURES
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Multi-Exchange Support
+   → Switch between 4 major exchanges instantly
+   → Automatic symbol format handling
+   → Unified OHLC data structure
+
+✅ Automatic Symbol Management
+   → Click exchange → symbols update automatically
+   → Each exchange has pre-selected currencies
+   → Multi-select checkboxes for custom combinations
+
+✅ Real-time Connection Status
+   → Shows connected exchange name
+   → Number of monitored symbols
+   → Detailed error messages if connection fails
+
+✅ Symbol-to-Forex Mapping
+   → Crypto symbols automatically convert to Forex pairs
+   → Exchange-specific mappings ensure accuracy
+   → Signals sent with correct trading pairs to IQCent
+
+✅ Confidence-Based Filtering
+   → Adjustable threshold (0-100%)
+   → Only emits signals above threshold
+   → 2-second debounce prevents signal spam
+
+═══════════════════════════════════════════════════════════════════════════════
+ PERFORMANCE NOTES
+═══════════════════════════════════════════════════════════════════════════════
+
+• Recommended: 2-3 symbols per exchange (balance coverage vs speed)
+• Analysis runs in parallel (faster than sequential)
+• 30-second refresh interval (configurable)
+• 1-minute candles for quick trade responsiveness
+• Debounced signal emission (2-second minimum between emissions)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Questions? Check the detailed docs:
+  → MULTI_EXCHANGE_SETUP.md (for usage)
+  → MULTI_EXCHANGE_IMPLEMENTATION.md (for technical details)
+
+═══════════════════════════════════════════════════════════════════════════════

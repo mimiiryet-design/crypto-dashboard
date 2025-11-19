@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Proxy Connection - Updated Debugger</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 14px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-success { background-color: #28a745; }
+        .status-error { background-color: #dc3545; }
+        .status-warning { background-color: #ffc107; }
+        .status-info { background-color: #17a2b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Updated Coinbase Debugger Test</h1>
+        <p>Testing the updated Coinbase debugger with centralized API configuration.</p>
+        
+        <div id="environment-info" class="info" style="margin-bottom: 20px;">
+            <h3>Environment Information</h3>
+            <div id="env-details">Loading...</div>
+        </div>
+        
+        <div>
+            <button class="button" onclick="testConfiguration()">Test Configuration</button>
+            <button class="button" onclick="testQuickConnection()">Quick Connection Test</button>
+            <button class="button" onclick="testSpecificScenario()">Test Specific Scenario</button>
+            <button class="button" onclick="testMultipleEndpoints()">Test Multiple Endpoints</button>
+            <button class="button" onclick="runFullDiagnostic()">Full Diagnostic</button>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Running test...</p>
+        </div>
+        
+        <div id="result"></div>
+        
+        <div class="info" style="margin-top: 30px;">
+            <h3>What's New:</h3>
+            <ul>
+                <li><strong>Centralized Configuration:</strong> All API endpoints now use a single configuration system</li>
+                <li><strong>Automatic Environment Detection:</strong> Detects development vs production automatically</li>
+                <li><strong>Proper Proxy Usage:</strong> Uses /api/coinbase-advanced proxy in development</li>
+                <li><strong>Better Error Handling:</strong> More detailed troubleshooting information</li>
+            </ul>
+            
+            <h3>Expected Results:</h3>
+            <ul>
+                <li><strong>Development (localhost:5176):</strong> Should use proxy endpoints</li>
+                <li><strong>Configuration Test:</strong> Should show proxy configuration is correct</li>
+                <li><strong>Connection Tests:</strong> Should work without CORS errors</li>
+            </ul>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import the updated utilities
+        import { CoinbaseDebugger } from './src/utils/CoinbaseDebugger.js';
+        import { apiConfig } from './src/utils/ApiConfig.js';
+        
+        let isLoading = false;
+        
+        function showLoading() {
+            if (isLoading) return;
+            isLoading = true;
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').innerHTML = '';
+            
+            const buttons = document.querySelectorAll('.button');
+            buttons.forEach(btn => btn.disabled = true);
+        }
+        
+        function hideLoading() {
+            isLoading = false;
+            document.getElementById('loading').style.display = 'none';
+            
+            const buttons = document.querySelectorAll('.button');
+            buttons.forEach(btn => btn.disabled = false);
+        }
+        
+        function showResult(result, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
+        }
+        
+        function updateEnvironmentInfo() {
+            const envInfo = apiConfig.getEnvironmentInfo();
+            const envDiv = document.getElementById('env-details');
+            
+            let statusClass = envInfo.isDevelopment ? 'status-success' : 'status-info';
+            let statusText = envInfo.isDevelopment ? 'Development (Proxy)' : 'Production (Direct)';
+            
+            envDiv.innerHTML = `
+                <div><span class="status-indicator ${statusClass}"></span><strong>Environment:</strong> ${statusText}</div>
+                <div><strong>Hostname:</strong> ${envInfo.hostname}</div>
+                <div><strong>Coinbase Advanced Base:</strong> ${envInfo.coinbaseAdvancedBase}</div>
+                <div><strong>Using Proxy:</strong> ${envInfo.usingProxy ? 'Yes' : 'No'}</div>
+            `;
+        }
+        
+        window.testConfiguration = async function() {
+            showLoading();
+            console.log('🔧 Testing Configuration...');
+            
+            try {
+                const envInfo = apiConfig.getEnvironmentInfo();
+                console.log('Environment Info:', envInfo);
+                
+                // Test URL generation
+                const testEndpoints = [
+                    '/api/v3/brokerage/accounts',
+                    '/api/v3/brokerage/time',
+                    '/api/v3/brokerage/products'
+                ];
+                
+                const urlTests = testEndpoints.map(endpoint => ({
+                    endpoint,
+                    fullUrl: apiConfig.getCoinbaseAdvancedUrl(endpoint),
+                    expected: envInfo.isDevelopment ? 
+                        `/api/coinbase-advanced${endpoint}` : 
+                        `https://api.coinbase.com${endpoint}`
+                }));
+                
+                const result = {
+                    environment: envInfo,
+                    urlGeneration: urlTests,
+                    configurationValid: true,
+                    message: 'Configuration test completed'
+                };
+                
+                // Validate configuration
+                if (envInfo.isDevelopment) {
+                    result.configurationValid = envInfo.coinbaseAdvancedBase === '/api/coinbase-advanced';
+                    result.message = result.configurationValid ? 
+                        '✅ Development configuration is correct' : 
+                        '❌ Development configuration has issues';
+                }
+                
+                console.log('Configuration Test Result:', result);
+                showResult(result, result.configurationValid ? 'success' : 'error');
+                
+            } catch (error) {
+                console.error('Configuration test error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        window.testQuickConnection = async function() {
+            showLoading();
+            console.log('⚡ Testing Quick Connection...');
+            
+            try {
+                const debugger = new CoinbaseDebugger();
+                const result = await debugger.quickTest();
+                
+                console.log('Quick Connection Test Result:', result);
+                showResult(result, result.ok ? 'success' : 'error');
+                
+                if (result.ok) {
+                    console.log(`✅ Quick connection test passed! Found ${result.accounts} accounts`);
+                } else {
+                    console.log('❌ Quick connection test failed:', result.message);
+                }
+            } catch (error) {
+                console.error('Quick connection test error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        window.testSpecificScenario = async function() {
+            showLoading();
+            console.log('🎯 Testing Specific Scenario...');
+            
+            try {
+                const debugger = new CoinbaseDebugger();
+                const result = await debugger.testSpecificScenario();
+                
+                console.log('Specific Scenario Test Result:', result);
+                showResult(result, result.success ? 'success' : 'error');
+                
+                if (result.success) {
+                    console.log('✅ Specific scenario test passed!');
+                } else {
+                    console.log('❌ Specific scenario test failed:', result.message);
+                }
+            } catch (error) {
+                console.error('Specific scenario test error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        window.testMultipleEndpoints = async function() {
+            showLoading();
+            console.log('🔍 Testing Multiple Endpoints...');
+            
+            try {
+                const debugger = new CoinbaseDebugger();
+                const results = await debugger.testEndpoints();
+                
+                console.log('Multiple Endpoints Test Results:', results);
+                
+                const summary = {
+                    total: results.length,
+                    successful: results.filter(r => r.success).length,
+                    failed: results.filter(r => !r.success).length,
+                    results: results
+                };
+                
+                showResult(summary, summary.successful > 0 ? 'success' : 'error');
+                
+                console.log(`✅ Endpoint tests completed: ${summary.successful}/${summary.total} successful`);
+            } catch (error) {
+                console.error('Multiple endpoints test error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        window.runFullDiagnostic = async function() {
+            showLoading();
+            console.log('🚀 Running Full Diagnostic...');
+            
+            try {
+                const debugger = new CoinbaseDebugger();
+                const report = await debugger.generateDebugReport();
+                
+                console.log('Full Diagnostic Report:', report);
+                showResult(report, 'info');
+                
+                console.log('✅ Full diagnostic completed');
+            } catch (error) {
+                console.error('Full diagnostic error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        // Initialize page
+        updateEnvironmentInfo();
+        
+        console.log('🔧 Updated Coinbase Debugger Test Page Loaded');
+        console.log('Available functions: testConfiguration(), testQuickConnection(), testSpecificScenario(), testMultipleEndpoints(), runFullDiagnostic()');
+        
+        // Auto-run configuration test
+        setTimeout(() => {
+            console.log('Auto-running configuration test...');
+            testConfiguration();
+        }, 1000);
+    </script>
+</body>
+</html>

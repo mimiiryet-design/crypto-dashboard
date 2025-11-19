@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coinbase Proxy Test</title>
+</head>
+<body>
+    <h1>Coinbase Advanced Trade Proxy Test</h1>
+    <div id="results"></div>
+    
+    <script type="module">
+        const results = document.getElementById('results');
+        
+        function log(message) {
+            console.log(message);
+            results.innerHTML += `<p>${message}</p>`;
+        }
+        
+        async function testProxy() {
+            log('🔍 Testing Coinbase Advanced Trade Proxy...');
+            
+            // Test 1: Simple proxy endpoint test
+            try {
+                log('Test 1: Testing proxy endpoint /api/coinbase-advanced/api/v3/brokerage/time');
+                const response = await fetch('/api/coinbase-advanced/api/v3/brokerage/time', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-Agent': 'crypto-dashboard/1.0.0'
+                    }
+                });
+                
+                log(`Response status: ${response.status}`);
+                log(`Response headers: ${JSON.stringify(Object.fromEntries(response.headers.entries()))}`);
+                
+                const text = await response.text();
+                log(`Response body: ${text}`);
+                
+                if (response.ok) {
+                    log('✅ Proxy is working for time endpoint');
+                } else {
+                    log(`❌ Proxy failed: ${response.status} - ${response.statusText}`);
+                }
+            } catch (error) {
+                log(`💥 Proxy test failed: ${error.message}`);
+            }
+            
+            // Test 2: Test direct API call (should fail due to CORS)
+            try {
+                log('\\nTest 2: Testing direct API call (should fail due to CORS)');
+                const response = await fetch('https://api.coinbase.com/api/v3/brokerage/time', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-Agent': 'crypto-dashboard/1.0.0'
+                    }
+                });
+                
+                log(`Direct API response status: ${response.status}`);
+                const text = await response.text();
+                log(`Direct API response: ${text}`);
+            } catch (error) {
+                log(`💥 Direct API call failed (expected): ${error.message}`);
+            }
+            
+            // Test 3: Test environment detection
+            log('\\nTest 3: Environment detection');
+            log(`Hostname: ${window.location.hostname}`);
+            log(`Port: ${window.location.port}`);
+            log(`Protocol: ${window.location.protocol}`);
+            log(`Is development: ${window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'}`);
+        }
+        
+        testProxy();
+    </script>
+</body>
+</html>

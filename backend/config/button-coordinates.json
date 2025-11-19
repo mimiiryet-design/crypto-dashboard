@@ -1,0 +1,55 @@
+{
+  "buy": {
+    "x": 1835,
+    "y": 483,
+    "set": true
+  },
+  "sell": {
+    "x": 1835,
+    "y": 529,
+    "set": true
+  },
+  "currencies": {
+    "EUR/USD": {
+      "x": 229,
+      "y": 32,
+      "set": true
+    },
+    "GBP/USD": {
+      "x": 354,
+      "y": 32,
+      "set": true
+    },
+    "USD/JPY": {
+      "x": 447,
+      "y": 32,
+      "set": true
+    },
+    "AUD/USD": {
+      "x": 600,
+      "y": 32,
+      "set": true
+    },
+    "NZD/USD": {
+      "x": 726,
+      "y": 32,
+      "set": true
+    },
+    "USD/CAD": {
+      "x": 852,
+      "y": 32,
+      "set": true
+    },
+    "EUR/GBP": {
+      "x": 1097,
+      "y": 32,
+      "set": true
+    },
+    "GBP/JPY": {
+      "x": 975,
+      "y": 32,
+      "set": true
+    }
+  },
+  "lastUpdated": "2025-01-24T00:00:00.000Z"
+}

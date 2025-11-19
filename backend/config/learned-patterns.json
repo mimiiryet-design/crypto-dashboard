@@ -1,0 +1,51 @@
+{
+  "successfulAmounts": {
+    "min": 10,
+    "max": 5000,
+    "suggested": 100
+  },
+  "successfulTimings": {
+    "betweenClicks": 200,
+    "afterTradeSelection": 400,
+    "afterAmountEntry": 300
+  },
+  "currencyPatterns": {
+    "EUR/CAD": {
+      "minAmount": 10,
+      "maxAmount": 5000,
+      "successCount": 0,
+      "failureCount": 0,
+      "lastSuccessfulAmount": null
+    },
+    "GBP/USD": {
+      "minAmount": 10,
+      "maxAmount": 5000,
+      "successCount": 0,
+      "failureCount": 0,
+      "lastSuccessfulAmount": null
+    },
+    "USD/JPY": {
+      "minAmount": 10,
+      "maxAmount": 5000,
+      "successCount": 0,
+      "failureCount": 0,
+      "lastSuccessfulAmount": null
+    },
+    "AUD/USD": {
+      "minAmount": 10,
+      "maxAmount": 5000,
+      "successCount": 0,
+      "failureCount": 0,
+      "lastSuccessfulAmount": null
+    },
+    "NZD/USD": {
+      "minAmount": 10,
+      "maxAmount": 5000,
+      "successCount": 0,
+      "failureCount": 0,
+      "lastSuccessfulAmount": null
+    }
+  },
+  "lastUpdated": "2025-01-24T00:00:00.000Z",
+  "version": "1.0"
+}

@@ -1,0 +1,62 @@
+{
+  "name": "Crypto Dashboard - Real-time Trading & Analysis",
+  "short_name": "CryptoDash",
+  "description": "Real-time cryptocurrency trading dashboard with AI-powered insights, technical analysis, and automated trading signals",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#00aaff",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "Open the crypto dashboard",
+      "url": "/?tab=dashboard",
+      "icons": [
+        {
+          "src": "/icon-192.svg",
+          "sizes": "192x192",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Trading Panel",
+      "short_name": "Trading",
+      "description": "Quick access to trading panel",
+      "url": "/?tab=trading",
+      "icons": [
+        {
+          "src": "/icon-192.svg",
+          "sizes": "192x192",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ],
+  "categories": ["finance", "productivity", "business"],
+  "screenshots": [
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "form_factor": "wide",
+      "type": "image/svg+xml"
+    }
+  ]
+}

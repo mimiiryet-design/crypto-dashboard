@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0f172a"/>
+  <circle cx="256" cy="256" r="180" fill="#00aaff" opacity="0.1"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#00aaff" stroke-width="8"/>
+  <path d="M 180 270 Q 215 220 256 230 Q 297 220 332 270" fill="none" stroke="#00aaff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="200" cy="280" r="10" fill="#00aaff"/>
+  <circle cx="312" cy="280" r="10" fill="#00aaff"/>
+  <path d="M 220 310 L 292 310" stroke="#00aaff" stroke-width="8" stroke-linecap="round"/>
+  <text x="256" y="380" font-size="60" font-weight="bold" fill="#00aaff" text-anchor="middle" font-family="Arial">CRYPTO</text>
+  <text x="256" y="420" font-size="30" fill="#00aaff" text-anchor="middle" font-family="Arial">Dashboard</text>
+</svg>

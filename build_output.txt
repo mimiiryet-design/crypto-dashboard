@@ -1,0 +1,58 @@
+
+> crypto-dashboard@0.0.0 build
+> vite build
+
+[36mvite v6.3.5 [32mbuilding for production...[36m[39m
+transforming...
+[33m[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jsonwebtoken/verify.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jsonwebtoken/sign.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jws/lib/sign-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jws/lib/sign-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jws/lib/verify-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jws/lib/verify-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jws/lib/data-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jws/lib/data-stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "buffer" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/safe-buffer/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jwa/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jwa/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "buffer" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/jws/lib/tostring.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin vite:resolve] Module "buffer" has been externalized for browser compatibility, imported by "F:/crypto-dashboard/node_modules/buffer-equal-constant-time/index.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[32m✓[39m 2020 modules transformed.
+rendering chunks...
+[33m[plugin vite:reporter] 
+(!) F:/crypto-dashboard/src/utils/ApiConfig.js is dynamically imported by F:/crypto-dashboard/src/utils/CoinbaseJWTSigner.js but also statically imported by F:/crypto-dashboard/src/services/CoinbaseAdvancedTradeService.js, F:/crypto-dashboard/src/services/MarketDataService.js, F:/crypto-dashboard/src/services/OptimizedMarketDataService.js, dynamic import will not move module into another chunk.
+[39m
+computing gzip size...
+[2mdist/[22m[32mindex.html                        [39m[1m[2m  1.00 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+[2mdist/[22m[35massets/index-QtjEixWv.css         [39m[1m[2m  1.13 kB[22m[1m[22m[2m │ gzip:   0.58 kB[22m
+[2mdist/[22m[36massets/vendor-ai-CmMy4WaU.js      [39m[1m[2m  8.22 kB[22m[1m[22m[2m │ gzip:   2.68 kB[22m
+[2mdist/[22m[36massets/vendor-react-Bn2hoZ3m.js   [39m[1m[2m 11.85 kB[22m[1m[22m[2m │ gzip:   4.16 kB[22m
+[2mdist/[22m[36massets/index-CwGqBZq2.js          [39m[1m[2m 55.00 kB[22m[1m[22m[2m │ gzip:  17.32 kB[22m
+[2mdist/[22m[36massets/vendor-utils-BQThwk5K.js   [39m[1m[2m100.40 kB[22m[1m[22m[2m │ gzip:  38.17 kB[22m
+[2mdist/[22m[36massets/vendor-charts-CImK68ou.js  [39m[1m[2m166.16 kB[22m[1m[22m[2m │ gzip:  57.23 kB[22m
+[2mdist/[22m[36massets/index-BPi8penR.js          [39m[1m[2m963.88 kB[22m[1m[22m[2m │ gzip: 245.03 kB[22m
+[32m✓ built in 7.49s[39m
+
+✨ [vite-plugin-compression]:algorithm=gzip - compressed file successfully: 
+dist/f:/crypto-dashboard/assets/vendor-ai-CmMy4WaU.js.gz       8.03kb / gzip: 2.62kb
+dist/f:/crypto-dashboard/assets/vendor-react-Bn2hoZ3m.js.gz    11.57kb / gzip: 4.06kb
+dist/f:/crypto-dashboard/assets/index-QtjEixWv.css.gz          1.10kb / gzip: 0.56kb
+dist/f:/crypto-dashboard/sw.js.gz                              2.77kb / gzip: 0.91kb
+dist/f:/crypto-dashboard/assets/index-CwGqBZq2.js.gz           53.71kb / gzip: 16.90kb
+dist/f:/crypto-dashboard/assets/vendor-utils-BQThwk5K.js.gz    98.04kb / gzip: 37.25kb
+dist/f:/crypto-dashboard/assets/vendor-charts-CImK68ou.js.gz   162.26kb / gzip: 55.79kb
+dist/f:/crypto-dashboard/assets/index-BPi8penR.js.gz           941.29kb / gzip: 238.62kb
+
+
+
+✨ [vite-plugin-compression]:algorithm=brotliCompress - compressed file successfully: 
+dist/f:/crypto-dashboard/assets/index-QtjEixWv.css.br          1.10kb / brotliCompress: 0.45kb
+dist/f:/crypto-dashboard/assets/vendor-ai-CmMy4WaU.js.br       8.03kb / brotliCompress: 2.32kb
+dist/f:/crypto-dashboard/sw.js.br                              2.77kb / brotliCompress: 0.79kb
+dist/f:/crypto-dashboard/assets/vendor-react-Bn2hoZ3m.js.br    11.57kb / brotliCompress: 3.61kb
+dist/f:/crypto-dashboard/assets/index-CwGqBZq2.js.br           53.71kb / brotliCompress: 14.83kb
+dist/f:/crypto-dashboard/assets/vendor-utils-BQThwk5K.js.br    98.04kb / brotliCompress: 31.53kb
+dist/f:/crypto-dashboard/assets/vendor-charts-CImK68ou.js.br   162.26kb / brotliCompress: 48.66kb
+dist/f:/crypto-dashboard/assets/index-BPi8penR.js.br           941.29kb / brotliCompress: 190.33kb
+
+

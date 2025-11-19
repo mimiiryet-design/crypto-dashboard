@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coinbase API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 14px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Coinbase API Connection Test</h1>
+        <p>This page will help you test your Coinbase API connection. Make sure your development server is running!</p>
+        
+        <div>
+            <button class="button" onclick="runQuickTest()">Quick Test</button>
+            <button class="button" onclick="runConnectionTest()">Full Connection Test</button>
+            <button class="button" onclick="runEndpointTests()">Test Multiple Endpoints</button>
+            <button class="button" onclick="runDiagnosticReport()">Full Diagnostic Report</button>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Running test...</p>
+        </div>
+        
+        <div id="result"></div>
+        
+        <div class="info" style="margin-top: 30px;">
+            <h3>Instructions:</h3>
+            <ol>
+                <li>Make sure your development server is running: <code>npm run dev</code></li>
+                <li>Open this page from your development server (e.g., http://localhost:5173/test-coinbase.html)</li>
+                <li>Click any test button to check your Coinbase API connection</li>
+                <li>Check the browser console for detailed logs</li>
+            </ol>
+            
+            <h3>Expected Results:</h3>
+            <ul>
+                <li><strong>Development:</strong> Tests should use proxy (/api/coinbase-advanced)</li>
+                <li><strong>Success:</strong> You should see account data and successful authentication</li>
+                <li><strong>Failure:</strong> Check troubleshooting steps in the results</li>
+            </ul>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import the test utilities
+        import { CoinbaseAPITester } from './src/utils/CoinbaseAPITester.js';
+        import { CoinbaseDebugger } from './src/utils/CoinbaseDebugger.js';
+        
+        let isLoading = false;
+        
+        function showLoading() {
+            if (isLoading) return;
+            isLoading = true;
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').innerHTML = '';
+            
+            // Disable all buttons
+            const buttons = document.querySelectorAll('.button');
+            buttons.forEach(btn => btn.disabled = true);
+        }
+        
+        function hideLoading() {
+            isLoading = false;
+            document.getElementById('loading').style.display = 'none';
+            
+            // Enable all buttons
+            const buttons = document.querySelectorAll('.button');
+            buttons.forEach(btn => btn.disabled = false);
+        }
+        
+        function showResult(result, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
+        }
+        
+        window.runQuickTest = async function() {
+            showLoading();
+            console.log('🚀 Starting Quick Test...');
+            
+            try {
+                const tester = new CoinbaseAPITester();
+                const result = await tester.quickHealthCheck();
+                
+                console.log('Quick Test Result:', result);
+                showResult(result, result.success ? 'success' : 'error');
+                
+                if (result.success) {
+                    console.log('✅ Quick test passed!');
+                } else {
+                    console.log('❌ Quick test failed:', result.message);
+                }
+            } catch (error) {
+                console.error('Quick test error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        window.runConnectionTest = async function() {
+            showLoading();
+            console.log('🚀 Starting Connection Test...');
+            
+            try {
+                const tester = new CoinbaseAPITester();
+                const result = await tester.testConnection();
+                
+                console.log('Connection Test Result:', result);
+                showResult(result, result.success ? 'success' : 'error');
+                
+                if (result.success) {
+                    console.log(`✅ Connection test passed! Found ${result.accountCount} accounts`);
+                } else {
+                    console.log('❌ Connection test failed:', result.message);
+                }
+            } catch (error) {
+                console.error('Connection test error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        window.runEndpointTests = async function() {
+            showLoading();
+            console.log('🚀 Starting Endpoint Tests...');
+            
+            try {
+                const tester = new CoinbaseAPITester();
+                const results = await tester.testMultipleEndpoints();
+                
+                console.log('Endpoint Test Results:', results);
+                
+                const summary = {
+                    total: results.length,
+                    successful: results.filter(r => r.success).length,
+                    failed: results.filter(r => !r.success).length,
+                    results: results
+                };
+                
+                showResult(summary, summary.successful > 0 ? 'success' : 'error');
+                
+                console.log(`✅ Endpoint tests completed: ${summary.successful}/${summary.total} successful`);
+            } catch (error) {
+                console.error('Endpoint tests error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        window.runDiagnosticReport = async function() {
+            showLoading();
+            console.log('🚀 Starting Diagnostic Report...');
+            
+            try {
+                const tester = new CoinbaseAPITester();
+                const report = await tester.generateDiagnosticReport();
+                
+                console.log('Diagnostic Report:', report);
+                showResult(report, 'info');
+                
+                console.log('✅ Diagnostic report completed');
+            } catch (error) {
+                console.error('Diagnostic report error:', error);
+                showResult(`Error: ${error.message}`, 'error');
+            }
+            
+            hideLoading();
+        };
+        
+        // Auto-run quick test when page loads
+        console.log('Coinbase API Test Page Loaded');
+        console.log('Available functions: runQuickTest(), runConnectionTest(), runEndpointTests(), runDiagnosticReport()');
+    </script>
+</body>
+</html>

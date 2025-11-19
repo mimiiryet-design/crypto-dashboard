@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser Proxy Test</title>
+</head>
+<body>
+    <h1>Browser-based Coinbase Proxy Test</h1>
+    <div id="results"></div>
+    
+    <script type="module">
+        import { CoinbaseDebugger } from './src/utils/CoinbaseDebugger.js';
+        
+        const results = document.getElementById('results');
+        
+        function log(message) {
+            console.log(message);
+            results.innerHTML += `<p>${message}</p>`;
+        }
+        
+        async function testInBrowser() {
+            log('🔍 Testing Coinbase Advanced Trade in Browser...');
+            
+            try {
+                const debugger = new CoinbaseDebugger();
+                
+                // Test environment detection
+                log('Environment Info:');
+                const envInfo = debugger.apiConfig.getEnvironmentInfo();
+                log(JSON.stringify(envInfo, null, 2));
+                
+                // Run quick test
+                log('\\n⚡ Running quick test...');
+                const quickResult = await debugger.quickTest();
+                log('Quick test result:');
+                log(JSON.stringify(quickResult, null, 2));
+                
+                // Test specific endpoints through proxy
+                log('\\n🔍 Testing proxy endpoints...');
+                
+                // Test time endpoint (should work)
+                try {
+                    const timeResponse = await fetch('/api/coinbase-advanced/api/v3/brokerage/time', {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    log(`Time endpoint status: ${timeResponse.status}`);
+                    if (timeResponse.ok) {
+                        const timeData = await timeResponse.json();
+                        log(`Time data: ${JSON.stringify(timeData)}`);
+                    } else {
+                        const errorText = await timeResponse.text();
+                        log(`Time endpoint error: ${errorText}`);
+                    }
+                } catch (error) {
+                    log(`Time endpoint failed: ${error.message}`);
+                }
+                
+            } catch (error) {
+                log(`💥 Test failed: ${error.message}`);
+                console.error(error);
+            }
+        }
+        
+        testInBrowser();
+    </script>
+</body>
+</html>

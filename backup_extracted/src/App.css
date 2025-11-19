@@ -1,0 +1,568 @@
+#root {
+  max-width: 100vw;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  min-height: 100vh;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  margin: 1em 0;
+}
+
+.read-the-docs {
+  color: #888;
+}
+
+body {
+  background-color: #0a0a0a;
+  color: #e0e0e0;
+  transition: background-color 0.3s, color 0.3s;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+body.dark {
+  background-color: #121212;
+  color: #e0e0e0;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.chart-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dashboard {
+  padding: 0;
+  background-color: #0a0a0a;
+  min-height: 100vh;
+  width: 100vw;
+  box-sizing: border-box;
+  transition: background-color 0.3s ease-in-out;
+  position: relative;
+}
+
+/* Enhanced Animations */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-10px); }
+  60% { transform: translateY(-5px); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0,255,136,0.3); }
+  50% { box-shadow: 0 0 40px rgba(0,255,136,0.6); }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Responsive Design Improvements */
+@media (max-width: 768px) {
+  .dashboard {
+    font-size: 14px;
+  }
+  
+  .tab-content-area {
+    padding: 16px !important;
+    gap: 16px !important;
+  }
+  
+  .trading-panel {
+    border-radius: 12px !important;
+    padding: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard {
+    font-size: 12px;
+  }
+  
+  .tab-content-area {
+    padding: 12px !important;
+    gap: 12px !important;
+  }
+}
+
+/* Smooth Scrolling */
+.tab-content-area {
+  scroll-behavior: smooth;
+}
+
+/* Better Focus States */
+button:focus,
+select:focus,
+input:focus {
+  outline: 2px solid rgba(0,255,136,0.5);
+  outline-offset: 2px;
+}
+
+/* Trading Panel Styles */
+.trading-panel {
+  animation: fadeInUp 0.6s ease-out;
+  transition: all 0.3s ease;
+  min-height: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.trading-panel:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.4) !important;
+}
+
+.trading-panel * {
+  max-height: none !important;
+}
+
+.metric-highlight {
+  animation: pulse 2s infinite;
+}
+
+.glow-effect {
+  box-shadow: 0 0 20px rgba(0,255,255,0.3);
+}
+
+/* Loading States */
+.loading-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+/* Enhanced Top Bar Styles */
+.top-bar-button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.top-bar-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  transition: left 0.5s;
+}
+
+.top-bar-button:hover::before {
+  left: 100%;
+}
+
+/* Mobile Responsive Enhancements */
+@media (max-width: 768px) {
+  .top-bar-mobile {
+    height: 50px !important;
+    padding: 8px 12px !important;
+  }
+  
+  .top-bar-mobile button {
+    padding: 8px !important;
+    font-size: 14px !important;
+  }
+  
+  .top-bar-mobile .brand-text {
+    font-size: 12px !important;
+  }
+}
+
+/* Status Indicator Animations */
+@keyframes statusPulse {
+  0%, 100% { 
+    opacity: 1; 
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 0.7; 
+    transform: scale(1.1);
+  }
+}
+
+.status-indicator {
+  animation: statusPulse 2s infinite;
+}
+
+/* Button Hover Effects */
+.enhanced-button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.enhanced-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.enhanced-button:active {
+  transform: translateY(0);
+  transition: all 0.1s ease;
+}
+
+/* Gradient Text Effect */
+.gradient-text {
+  background: linear-gradient(135deg, #00ff88, #0088ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 10px rgba(0,255,136,0.3);
+}
+
+/* Backdrop Blur Support */
+.backdrop-blur {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Custom Scrollbar for Select Elements */
+select::-webkit-scrollbar {
+  width: 8px;
+}
+
+select::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, rgba(0,100,255,0.8), rgba(100,0,255,0.8));
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, rgba(0,120,255,1), rgba(120,0,255,1));
+}
+
+/* ===========================
+   CUSTOM CLASSES FOR COMPLEX STYLES
+   ===========================*/
+
+/* Form Elements */
+.form-label-primary {
+  @apply text-sm text-blue-400 block mb-2 font-bold;
+}
+
+.form-select-primary {
+  @apply w-full p-3 rounded-lg border-2 text-white text-sm transition-all duration-300;
+  border-color: rgba(0,136,255,0.3);
+  background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(20,20,40,0.7));
+}
+
+.form-select-primary:focus {
+  border-color: #0088ff;
+  box-shadow: 0 0 15px rgba(0,136,255,0.3);
+  outline: none;
+}
+
+/* Loading States */
+.loading-container {
+  @apply text-center px-5;
+  padding-top: 60px;
+  padding-bottom: 20px;
+}
+
+.loading-icon {
+  @apply text-5xl mb-5;
+  animation: spin 2s linear infinite;
+}
+
+.loading-text-primary {
+  @apply text-lg text-green-400 mb-2 font-bold;
+}
+
+.loading-text-secondary {
+  @apply text-sm text-gray-400;
+}
+
+/* Trading Panel Base */
+.trading-panel-base {
+  @apply w-full rounded-2xl border-2 relative;
+  backdrop-filter: blur(20px);
+  overflow: visible;
+  height: auto;
+  min-height: auto;
+}
+
+/* AI Trading Bot Panel */
+.trading-panel-ai {
+  background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(40,0,40,0.9), rgba(0,40,80,0.9));
+  border-color: rgba(100,0,255,0.3);
+  box-shadow: 0 15px 40px rgba(100,0,255,0.2);
+}
+
+.trading-panel-ai .animated-bg {
+  @apply absolute inset-0 pointer-events-none;
+  background: linear-gradient(45deg, transparent, rgba(100,0,255,0.05), transparent);
+  animation: shimmer 4s infinite;
+}
+
+.trading-panel-ai .header {
+  @apply px-6 py-5 flex items-center gap-4 relative z-10;
+  background: linear-gradient(135deg, rgba(100,0,255,0.15), rgba(0,100,255,0.15));
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+.trading-panel-ai .header-icon {
+  @apply text-3xl;
+  filter: drop-shadow(0 0 10px rgba(100,0,255,0.5));
+  animation: pulse 3s infinite;
+}
+
+.trading-panel-ai .header-title {
+  @apply flex-1;
+}
+
+.trading-panel-ai .header-title h3 {
+  @apply text-2xl font-bold;
+  color: #8800ff;
+  text-shadow: 0 0 10px rgba(136,0,255,0.3);
+}
+
+.trading-panel-ai .header-subtitle {
+  @apply text-sm text-gray-400 mt-1;
+}
+
+.trading-panel-ai .status-badge {
+  @apply py-2 px-4 rounded-2xl border text-xs font-bold;
+  background: linear-gradient(135deg, rgba(136,0,255,0.2), rgba(0,136,255,0.2));
+  border-color: rgba(136,0,255,0.3);
+  color: #bb88ff;
+}
+
+.trading-panel-ai .content {
+  @apply p-0 relative z-10;
+}
+
+/* Backtesting Panel */
+.trading-panel-backtest {
+  background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(40,20,0,0.9), rgba(80,40,0,0.9));
+  border-color: rgba(255,100,0,0.3);
+  box-shadow: 0 15px 40px rgba(255,100,0,0.2);
+}
+
+.trading-panel-backtest .animated-bg {
+  @apply absolute inset-0 pointer-events-none;
+  background: linear-gradient(45deg, transparent, rgba(255,100,0,0.05), transparent);
+  animation: shimmer 3.5s infinite;
+}
+
+.trading-panel-backtest .header {
+  @apply px-6 py-5 flex items-center gap-4 relative z-10;
+  background: linear-gradient(135deg, rgba(255,100,0,0.15), rgba(255,0,100,0.15));
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+.trading-panel-backtest .header-icon {
+  @apply text-3xl;
+  filter: drop-shadow(0 0 10px rgba(255,100,0,0.5));
+}
+
+.trading-panel-backtest .header-title h3 {
+  @apply text-2xl font-bold;
+  color: #ff6400;
+  text-shadow: 0 0 10px rgba(255,100,0,0.3);
+}
+
+.trading-panel-backtest .status-badge {
+  @apply py-2 px-4 rounded-2xl border text-xs font-bold;
+  background: linear-gradient(135deg, rgba(255,100,0,0.2), rgba(255,0,100,0.2));
+  border-color: rgba(255,100,0,0.3);
+  color: #ffaa66;
+}
+
+.trading-panel-backtest .content {
+  @apply px-5 py-5 relative z-10;
+}
+
+/* Strategy Comparison Panel */
+.trading-panel-comparison {
+  background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(0,40,20,0.9), rgba(20,80,40,0.9));
+  border-color: rgba(0,255,100,0.3);
+  box-shadow: 0 15px 40px rgba(0,255,100,0.2);
+}
+
+.trading-panel-comparison .animated-bg {
+  @apply absolute inset-0 pointer-events-none;
+  background: linear-gradient(45deg, transparent, rgba(0,255,100,0.05), transparent);
+  animation: shimmer 4.5s infinite;
+}
+
+.trading-panel-comparison .header {
+  @apply px-6 py-5 flex items-center gap-4 relative z-10;
+  background: linear-gradient(135deg, rgba(0,255,100,0.15), rgba(100,255,0,0.15));
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+.trading-panel-comparison .header-icon {
+  @apply text-3xl;
+  filter: drop-shadow(0 0 10px rgba(0,255,100,0.5));
+}
+
+.trading-panel-comparison .header-title h3 {
+  @apply text-2xl font-bold;
+  color: #00ff64;
+  text-shadow: 0 0 10px rgba(0,255,100,0.3);
+}
+
+.trading-panel-comparison .status-badge {
+  @apply py-2 px-4 rounded-2xl border text-xs font-bold;
+  background: linear-gradient(135deg, rgba(0,255,100,0.2), rgba(100,255,0,0.2));
+  border-color: rgba(0,255,100,0.3);
+  color: #66ffaa;
+}
+
+.trading-panel-comparison .content {
+  @apply px-5 py-5 relative z-10;
+}
+
+/* Advanced Backtesting Panel */
+.trading-panel-advanced {
+  background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(40,0,40,0.9), rgba(0,40,40,0.9));
+  border-color: rgba(255,0,255,0.3);
+  box-shadow: 0 15px 40px rgba(255,0,255,0.2);
+}
+
+.trading-panel-advanced .animated-bg {
+  @apply absolute inset-0 pointer-events-none;
+  background: linear-gradient(45deg, transparent, rgba(255,0,255,0.05), transparent);
+  animation: shimmer 5s infinite;
+}
+
+.trading-panel-advanced .header {
+  @apply px-6 py-5 flex items-center gap-4 relative z-10;
+  background: linear-gradient(135deg, rgba(255,0,255,0.15), rgba(0,255,255,0.15));
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+.trading-panel-advanced .header-icon {
+  @apply text-3xl;
+  filter: drop-shadow(0 0 10px rgba(255,0,255,0.5));
+}
+
+.trading-panel-advanced .header-title h3 {
+  @apply text-2xl font-bold;
+  color: #ff00ff;
+  text-shadow: 0 0 10px rgba(255,0,255,0.3);
+}
+
+.trading-panel-advanced .status-badge {
+  @apply py-2 px-4 rounded-2xl border text-xs font-bold;
+  background: linear-gradient(135deg, rgba(255,0,255,0.2), rgba(0,255,255,0.2));
+  border-color: rgba(255,0,255,0.3);
+  color: #ffaaff;
+}
+
+.trading-panel-advanced .content {
+  @apply px-5 py-5 relative z-10;
+}
+
+/* Strategy Optimization Panel */
+.trading-panel-optimization {
+  background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(40,40,0,0.9), rgba(80,40,80,0.9));
+  border-color: rgba(255,255,0,0.3);
+  box-shadow: 0 15px 40px rgba(255,255,0,0.2);
+}
+
+.trading-panel-optimization .animated-bg {
+  @apply absolute inset-0 pointer-events-none;
+  background: linear-gradient(45deg, transparent, rgba(255,255,0,0.05), transparent);
+  animation: shimmer 6s infinite;
+}
+
+.trading-panel-optimization .header {
+  @apply px-6 py-5 flex items-center gap-4 relative z-10;
+  background: linear-gradient(135deg, rgba(255,255,0,0.15), rgba(255,100,255,0.15));
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+.trading-panel-optimization .header-icon {
+  @apply text-3xl;
+  filter: drop-shadow(0 0 10px rgba(255,255,0,0.5));
+}
+
+.trading-panel-optimization .header-title h3 {
+  @apply text-2xl font-bold;
+  color: #ffff00;
+  text-shadow: 0 0 10px rgba(255,255,0,0.3);
+}
+
+.trading-panel-optimization .status-badge {
+  @apply py-2 px-4 rounded-2xl border text-xs font-bold;
+  background: linear-gradient(135deg, rgba(255,255,0,0.2), rgba(255,100,255,0.2));
+  border-color: rgba(255,255,0,0.3);
+  color: #ffffaa;
+}
+
+.trading-panel-optimization .content {
+  @apply px-5 py-5 relative z-10;
+}

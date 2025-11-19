@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coinbase Proxy Fix Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; border: 1px solid #bee5eb; }
+        pre { background-color: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Coinbase Advanced Trade Proxy Fix Test</h1>
+    <div id="results"></div>
+    
+    <script type="module">
+        import { apiConfig } from './src/utils/ApiConfig.js';
+        
+        const results = document.getElementById('results');
+        
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+            console.log(message);
+        }
+        
+        async function runTests() {
+            addResult('🚀 Starting Coinbase Advanced Trade Proxy Tests...', 'info');
+            
+            // Test 1: Environment Detection
+            addResult('<h3>Test 1: Environment Detection</h3>', 'info');
+            const envInfo = apiConfig.getEnvironmentInfo();
+            addResult(`<pre>${JSON.stringify(envInfo, null, 2)}</pre>`, 'info');
+            
+            if (envInfo.isDevelopment) {
+                addResult('✅ Development environment detected - proxy should be used', 'success');
+            } else {
+                addResult('❌ Production environment detected - direct API calls will be made', 'error');
+            }
+            
+            // Test 2: Proxy Endpoint Test (Time - should work without auth)
+            addResult('<h3>Test 2: Proxy Endpoint Test (Time)</h3>', 'info');
+            try {
+                const timeUrl = apiConfig.getCoinbaseAdvancedUrl('/api/v3/brokerage/time');
+                addResult(`Testing URL: ${timeUrl}`, 'info');
+                
+                const response = await fetch(timeUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-Agent': 'crypto-dashboard/1.0.0'
+                    }
+                });
+                
+                addResult(`Response Status: ${response.status} ${response.statusText}`, 
+                         response.ok ? 'success' : 'error');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult(`<pre>${JSON.stringify(data, null, 2)}</pre>`, 'success');
+                    addResult('✅ Proxy is working correctly!', 'success');
+                } else {
+                    const errorText = await response.text();
+                    addResult(`Error: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                addResult(`💥 Proxy test failed: ${error.message}`, 'error');
+            }
+            
+            // Test 3: Direct API Test (should fail due to CORS in browser)
+            addResult('<h3>Test 3: Direct API Test (Expected to fail due to CORS)</h3>', 'info');
+            try {
+                const response = await fetch('https://api.coinbase.com/api/v3/brokerage/time', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-Agent': 'crypto-dashboard/1.0.0'
+                    }
+                });
+                
+                addResult(`Direct API Status: ${response.status}`, 'info');
+                addResult('⚠️ Direct API call succeeded (unexpected in browser)', 'error');
+            } catch (error) {
+                addResult(`✅ Direct API call failed as expected: ${error.message}`, 'success');
+            }
+            
+            // Test 4: Test with Authentication (if available)
+            addResult('<h3>Test 4: Authenticated Request Test</h3>', 'info');
+            try {
+                // Import the debugger to test authenticated requests
+                const { CoinbaseDebugger } = await import('./src/utils/CoinbaseDebugger.js');
+                const debugger = new CoinbaseDebugger();
+                
+                addResult('Running quick authenticated test...', 'info');
+                const authResult = await debugger.quickTest();
+                
+                if (authResult.ok) {
+                    addResult('✅ Authenticated request successful!', 'success');
+                    addResult(`<pre>${JSON.stringify(authResult, null, 2)}</pre>`, 'success');
+                } else {
+                    addResult(`❌ Authenticated request failed: ${authResult.message}`, 'error');
+                    addResult(`<pre>${JSON.stringify(authResult, null, 2)}</pre>`, 'error');
+                }
+            } catch (error) {
+                addResult(`💥 Authentication test failed: ${error.message}`, 'error');
+            }
+            
+            addResult('<h3>🏁 Tests Complete</h3>', 'info');
+        }
+        
+        runTests();
+    </script>
+</body>
+</html>

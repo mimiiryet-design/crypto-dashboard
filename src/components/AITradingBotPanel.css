@@ -1,0 +1,389 @@
+.ai-trading-bot-panel {
+  background-color: #1a1a2e;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  color: #e6e6e6;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  width: 100%;
+}
+
+.panel-header {
+  align-items: center;
+  background-color: #16213e;
+  border-bottom: 1px solid #2a2a4a;
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 20px;
+}
+
+.panel-header h2 {
+  color: #e6e6e6;
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.current-price {
+  background-color: #0f3460;
+  border-radius: 4px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  padding: 5px 10px;
+}
+
+.close-button {
+  background: none;
+  border: none;
+  color: #e6e6e6;
+  cursor: pointer;
+  font-size: 1.5rem;
+  padding: 0;
+}
+
+.error-message, .success-message {
+  align-items: center;
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 20px;
+  padding: 10px 15px;
+}
+
+.error-message {
+  background-color: rgba(220, 53, 69, 0.2);
+  border: 1px solid #dc3545;
+}
+
+.success-message {
+  background-color: rgba(40, 167, 69, 0.2);
+  border: 1px solid #28a745;
+}
+
+.panel-tabs {
+  background-color: #16213e;
+  border-bottom: 1px solid #2a2a4a;
+  display: flex;
+  overflow-x: auto;
+}
+
+.panel-tabs button {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #a0a0a0;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 12px 20px;
+  transition: all 0.3s ease;
+}
+
+.panel-tabs button.active {
+  border-bottom-color: #e94560;
+  color: #e6e6e6;
+  font-weight: 600;
+}
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* AI Suggestions Tab */
+.ai-suggestions .suggestion-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.recommendation {
+  align-items: center;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  font-weight: bold;
+  padding: 10px 15px;
+}
+
+.recommendation.buy {
+  background-color: rgba(40, 167, 69, 0.2);
+  border: 1px solid #28a745;
+}
+
+.recommendation.sell {
+  background-color: rgba(220, 53, 69, 0.2);
+  border: 1px solid #dc3545;
+}
+
+.recommendation.hold {
+  background-color: rgba(255, 193, 7, 0.2);
+  border: 1px solid #ffc107;
+}
+
+.recommendation-text {
+  font-size: 1.2rem;
+  margin-bottom: 5px;
+}
+
+.confidence {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.suggestion-actions {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.buy-button, .sell-button {
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 10px 20px;
+  transition: all 0.2s ease;
+  width: 50%;
+}
+
+.buy-button {
+  background-color: #28a745;
+}
+
+.buy-button:hover {
+  background-color: #218838;
+}
+
+.sell-button {
+  background-color: #dc3545;
+}
+
+.sell-button:hover {
+  background-color: #c82333;
+}
+
+.suggestion-details {
+  background-color: #16213e;
+  border-radius: 6px;
+  margin-top: 20px;
+  padding: 15px;
+}
+
+.suggestion-details h4 {
+  border-bottom: 1px solid #2a2a4a;
+  margin-top: 0;
+  padding-bottom: 10px;
+}
+
+.suggestion-table {
+  border-collapse: collapse;
+  margin-bottom: 15px;
+  width: 100%;
+}
+
+.suggestion-table th, .suggestion-table td {
+  border-bottom: 1px solid #2a2a4a;
+  padding: 10px;
+  text-align: left;
+}
+
+.suggestion-table th {
+  color: #a0a0a0;
+  font-weight: 600;
+}
+
+.buy, .profit {
+  color: #28a745;
+}
+
+.sell, .loss {
+  color: #dc3545;
+}
+
+.neutral {
+  color: #ffc107;
+}
+
+.refresh-button {
+  background-color: #0f3460;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  display: block;
+  margin: 15px auto 0;
+  padding: 8px 15px;
+  transition: all 0.2s ease;
+}
+
+.refresh-button:hover {
+  background-color: #0c2b4d;
+}
+
+/* Settings Tab */
+.ai-settings {
+  background-color: #16213e;
+  border-radius: 6px;
+  padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  color: #a0a0a0;
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.form-group select, .form-group input {
+  background-color: #1a1a2e;
+  border: 1px solid #2a2a4a;
+  border-radius: 4px;
+  color: #e6e6e6;
+  font-size: 1rem;
+  padding: 8px 12px;
+  width: 100%;
+}
+
+.form-group input[type="range"] {
+  background-color: transparent;
+  border: none;
+}
+
+.form-group span {
+  color: #a0a0a0;
+  display: inline-block;
+  margin-left: 10px;
+}
+
+.auto-trading-toggle button {
+  background-color: #0f3460;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 10px;
+  padding: 10px 20px;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.auto-trading-toggle button.active {
+  background-color: #e94560;
+}
+
+.auto-trading-toggle button:hover {
+  opacity: 0.9;
+}
+
+.auto-trading-status {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.status-indicator {
+  border-radius: 50%;
+  display: inline-block;
+  height: 10px;
+  width: 10px;
+}
+
+.status-indicator.active {
+  background-color: #28a745;
+  box-shadow: 0 0 5px #28a745;
+}
+
+.last-trade {
+  color: #a0a0a0;
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+/* History Tab */
+.trading-history, .positions {
+  background-color: #16213e;
+  border-radius: 6px;
+  padding: 20px;
+}
+
+.history-table-container, .positions-table-container {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.history-table, .positions-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.history-table th, .history-table td,
+.positions-table th, .positions-table td {
+  border-bottom: 1px solid #2a2a4a;
+  padding: 10px;
+  text-align: left;
+}
+
+.history-table th, .positions-table th {
+  color: #a0a0a0;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  background-color: #16213e;
+}
+
+.status-filled {
+  color: #28a745;
+}
+
+.status-pending {
+  color: #ffc107;
+}
+
+.status-failed, .status-canceled {
+  color: #dc3545;
+}
+
+.close-button {
+  background-color: #dc3545;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 5px 10px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .panel-tabs button {
+    flex: 1;
+    font-size: 0.8rem;
+    padding: 10px;
+  }
+  
+  .suggestion-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .suggestion-table th, .suggestion-table td,
+  .history-table th, .history-table td,
+  .positions-table th, .positions-table td {
+    font-size: 0.85rem;
+    padding: 8px 5px;
+  }
+}

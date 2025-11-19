@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Trading Bot Setup Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Trading Bot Setup Status</h1>
+    
+    <div class="status success">
+        ✅ <strong>Application Status:</strong> Running successfully on http://localhost:5173
+    </div>
+    
+    <div class="status info">
+        📋 <strong>Available Features:</strong>
+        <ul>
+            <li>🔑 API Keys button - Configure your exchange API keys</li>
+            <li>🔧 Setup Bot button - Run trading bot verification</li>
+            <li>🤖 Start Trading button - Appears after setup is complete</li>
+        </ul>
+    </div>
+    
+    <div class="status info">
+        🎯 <strong>Next Steps:</strong>
+        <ol>
+            <li>Open your dashboard at <a href="http://localhost:5173" target="_blank">http://localhost:5173</a></li>
+            <li>Click the "🔧 Setup Bot" button in the top right</li>
+            <li>Follow the setup verification process</li>
+            <li>Configure your API keys when prompted</li>
+            <li>Start trading with small amounts</li>
+        </ol>
+    </div>
+    
+    <div class="status success">
+        🛡️ <strong>Safety Features Active:</strong>
+        <ul>
+            <li>Maximum trade amount: $100</li>
+            <li>Daily trading limit: $500</li>
+            <li>5-minute cooldown between trades</li>
+            <li>Automatic stop-loss protection</li>
+        </ul>
+    </div>
+    
+    <script>
+        // Simple connectivity test
+        fetch('http://localhost:5173')
+            .then(response => {
+                if (response.ok) {
+                    document.body.innerHTML += '<div class="status success">🌐 <strong>Connection Test:</strong> Dashboard is accessible and responding</div>';
+                } else {
+                    document.body.innerHTML += '<div class="status error">❌ <strong>Connection Test:</strong> Dashboard may have issues</div>';
+                }
+            })
+            .catch(error => {
+                document.body.innerHTML += '<div class="status error">❌ <strong>Connection Test:</strong> Cannot reach dashboard - ' + error.message + '</div>';
+            });
+    </script>
+</body>
+</html>
