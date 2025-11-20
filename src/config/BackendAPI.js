@@ -1,7 +1,7 @@
 
 export const getBackendURL = () => {
   if (import.meta.env.PROD) {
-    return import.meta.env.VITE_BACKEND_URL || 'https://crypto-dashboard-backend-xxxx.onrender.com';
+    return import.meta.env.VITE_BACKEND_URL || 'https://crypto-dashboard-6488.onrender.com';
   }
   return 'http://localhost:3001';
 };
