@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo, memo } from 'react';
 import axios from 'axios';
 
 // Component imports
@@ -230,8 +230,7 @@ const FloatingNotifications = ({ notifications, onDismiss, onMarkRead }) => {
 /* -------------------------------
    Enhanced Parent Component with Better UX
 ---------------------------------*/
-function CryptoAIDashboard() {
-  console.log('CryptoAIDashboard component rendering...');
+const CryptoAIDashboardUnmemoized = () => {
   
   const [selectedSymbol, setSelectedSymbol] = useState('BTCUSDT');
   const [marketData, setMarketData] = useState(null);
@@ -1117,6 +1116,8 @@ function CryptoAIDashboard() {
       `}</style>
     </div>
   );
-}
+};
+
+const CryptoAIDashboard = React.memo(CryptoAIDashboardUnmemoized);
 
 export default CryptoAIDashboard;

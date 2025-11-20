@@ -540,7 +540,7 @@ class MultiTimeframeConfirmation {
       }
     }
 
-    if (cleanedCount > 0) {
+    if (cleanedCount > 0 && process.env.DEBUG_CACHE) {
       console.log(`[MultiTimeframeConfirmation] Cleaned up ${cleanedCount} stale timeframe(s)`);
     }
 

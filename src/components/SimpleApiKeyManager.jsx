@@ -3,7 +3,7 @@
  * Secure interface for managing crypto API keys
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import { apiKeyManager } from '../services/ApiKeyManager.js';
 import { 
   Key, 
@@ -25,7 +25,6 @@ import {
 } from 'lucide-react';
 
 const ApiKeyManager = ({ isOpen, onClose }) => {
-  console.log('ApiKeyManager rendered with isOpen:', isOpen);
   const [providers, setProviders] = useState([]);
   const [selectedProvider, setSelectedProvider] = useState(null);
   const [apiKey, setApiKey] = useState('');
@@ -1257,4 +1256,6 @@ const ApiKeyManager = ({ isOpen, onClose }) => {
   );
 };
 
-export default ApiKeyManager;
+export default memo(ApiKeyManager, (prevProps, nextProps) => {
+  return prevProps.isOpen === nextProps.isOpen && prevProps.onClose === nextProps.onClose;
+});

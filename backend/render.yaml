@@ -10,3 +10,13 @@ services:
         value: 3001
       - key: NODE_ENV
         value: production
+      - key: HEADLESS
+        value: "true"
+      - key: IQCENT_URL
+        value: https://iqcent.com
+      - key: NAVIGATION_TIMEOUT
+        value: "30000"
+      - key: TRADE_TIMEOUT
+        value: "10000"
+      - key: DEBUG
+        value: "false"
