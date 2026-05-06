@@ -31,14 +31,14 @@ export const binance_symbolMap = {
 };
 
 export const coinbase_symbolMap = {
-  'BTC-USD': 'EUR/USD',    // Bitcoin → EUR/USD
-  'ETH-USD': 'GBP/USD',    // Ethereum → GBP/USD
-  'LINK-USD': 'USD/JPY',   // Chainlink → USD/JPY
-  'XRP-USD': 'NZD/USD',    // Ripple → NZD/USD
-  'ADA-USD': 'USD/CAD',    // Cardano → USD/CAD
-  'SOL-USD': 'AUD/USD',    // Solana → AUD/USD
-  'DOGE-USD': 'EUR/GBP',   // Dogecoin → EUR/GBP
-  'LTC-USD': 'GBP/JPY'     // Litecoin → GBP/JPY
+  'BTC-USDT': 'EUR/USD',    // Bitcoin → EUR/USD
+  'ETH-USDT': 'GBP/USD',    // Ethereum → GBP/USD
+  'LINK-USDT': 'USD/JPY',   // Chainlink → USD/JPY
+  'XRP-USDT': 'NZD/USD',    // Ripple → NZD/USD
+  'ADA-USDT': 'USD/CAD',    // Cardano → USD/CAD
+  'SOL-USDT': 'AUD/USD',    // Solana → AUD/USD
+  'DOGE-USDT': 'EUR/GBP',   // Dogecoin → EUR/GBP
+  'LTC-USDT': 'GBP/JPY'     // Litecoin → GBP/JPY
 };
 
 export const okx_symbolMap = {
@@ -76,14 +76,14 @@ export const symbolMap = {
   'LTCUSDT': 'GBP/JPY',
   
   // Coinbase format
-  'BTC-USD': 'EUR/USD',
-  'ETH-USD': 'GBP/USD',
-  'LINK-USD': 'USD/JPY',
-  'XRP-USD': 'NZD/USD',
-  'ADA-USD': 'USD/CAD',
-  'SOL-USD': 'AUD/USD',
-  'DOGE-USD': 'EUR/GBP',
-  'LTC-USD': 'GBP/JPY',
+  'BTC-USDT': 'EUR/USD',
+  'ETH-USDT': 'GBP/USD',
+  'LINK-USDT': 'USD/JPY',
+  'XRP-USDT': 'NZD/USD',
+  'ADA-USDT': 'USD/CAD',
+  'SOL-USDT': 'AUD/USD',
+  'DOGE-USDT': 'EUR/GBP',
+  'LTC-USDT': 'GBP/JPY',
   
   // OKX format
   'BTC-USDT': 'EUR/USD',

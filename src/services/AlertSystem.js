@@ -196,7 +196,7 @@ export class AlertSystem {
 
   // Show browser notification
   showNotification(alert, data) {
-    if (this.notificationPermission === 'granted') {
+    if (this.notificationPermission === 'granted' && 'Notification' in window) {
       const notification = new Notification(`Crypto Alert: ${alert.symbol || 'Portfolio'}`, {
         body: alert.message,
         icon: '/favicon.ico',

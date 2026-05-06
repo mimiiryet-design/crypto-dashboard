@@ -1,0 +1,1645 @@
+
+> crypto-dashboard@0.0.0 lint
+> eslint .
+
+
+f:\crypto-dashboard\backend\BrowserControllerAdapter.js
+  13:30  error  'process' is not defined  no-undef
+
+f:\crypto-dashboard\backend\CurrencyLearner.js
+  334:9  error  'diff' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backend\CurrencyLearningIntegration.js
+  70:9  error  'entryPrice' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  71:9  error  'exitPrice' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  72:9  error  'tradeId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+
+f:\crypto-dashboard\backend\CustomBrowserController.js
+   19:7   error  'execPromise' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+   35:10  error  'e' is defined but never used                                                                no-unused-vars
+   42:10  error  'e' is defined but never used                                                                no-unused-vars
+   49:10  error  'e' is defined but never used                                                                no-unused-vars
+   56:10  error  'e' is defined but never used                                                                no-unused-vars
+   63:10  error  'e' is defined but never used                                                                no-unused-vars
+   70:10  error  'e' is defined but never used                                                                no-unused-vars
+   77:10  error  'e' is defined but never used                                                                no-unused-vars
+  175:51  error  'stdout' is defined but never used                                                           no-unused-vars
+  175:59  error  'stderr' is defined but never used                                                           no-unused-vars
+  217:16  error  'e' is defined but never used                                                                no-unused-vars
+  269:43  error  'args' is defined but never used                                                             no-unused-vars
+  297:18  error  'e' is defined but never used                                                                no-unused-vars
+  400:18  error  'e' is defined but never used                                                                no-unused-vars
+  517:18  error  'e' is defined but never used                                                                no-unused-vars
+  557:18  error  'e' is defined but never used                                                                no-unused-vars
+  623:14  error  'error' is defined but never used                                                            no-unused-vars
+  686:9   error  'process' is not defined                                                                     no-undef
+
+f:\crypto-dashboard\backend\DIAGNOSE_BUTTON_BLOCKING.js
+   55:11  error  'buttonSelectors' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+   68:30  error  'idx' is defined but never used                                                                  no-unused-vars
+  112:16  error  'e' is defined but never used                                                                    no-unused-vars
+  139:16  error  'e' is defined but never used                                                                    no-unused-vars
+  166:16  error  'e' is defined but never used                                                                    no-unused-vars
+  251:5   error  'process' is not defined                                                                         no-undef
+  270:5   error  'process' is not defined                                                                         no-undef
+  280:5   error  'process' is not defined                                                                         no-undef
+  280:24  error  'process' is not defined                                                                         no-undef
+  283:36  error  'process' is not defined                                                                         no-undef
+  284:22  error  'process' is not defined                                                                         no-undef
+  286:5   error  'process' is not defined                                                                         no-undef
+  291:5   error  'process' is not defined                                                                         no-undef
+
+f:\crypto-dashboard\backend\DIAGNOSE_BUTTON_LAYOUT.js
+  51:16  error  'e' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backend\DIAGNOSTIC_CURRENCY_SELECTION.js
+  40:14  error  'e' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backend\PuppeteerBotController.js
+    42:10  error  'e' is defined but never used                                                                 no-unused-vars
+    49:10  error  'e' is defined but never used                                                                 no-unused-vars
+    56:10  error  'e' is defined but never used                                                                 no-unused-vars
+    63:10  error  'e' is defined but never used                                                                 no-unused-vars
+    70:10  error  'e' is defined but never used                                                                 no-unused-vars
+    77:10  error  'e' is defined but never used                                                                 no-unused-vars
+    84:10  error  'e' is defined but never used                                                                 no-unused-vars
+   315:16  error  'e' is defined but never used                                                                 no-unused-vars
+   811:16  error  'navigationError' is defined but never used                                                   no-unused-vars
+   871:25  error  'process' is not defined                                                                      no-undef
+  1102:16  error  'navigationError' is defined but never used                                                   no-unused-vars
+  1575:24  error  'e' is defined but never used                                                                 no-unused-vars
+  1580:20  error  'e' is defined but never used                                                                 no-unused-vars
+  1608:24  error  'e' is defined but never used                                                                 no-unused-vars
+  1661:24  error  'e' is defined but never used                                                                 no-unused-vars
+  1672:20  error  'e' is defined but never used                                                                 no-unused-vars
+  1702:22  error  'e' is defined but never used                                                                 no-unused-vars
+  1760:22  error  'e' is defined but never used                                                                 no-unused-vars
+  1798:19  error  'currencyPair' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  2157:32  error  'index' is defined but never used                                                             no-unused-vars
+  2335:73  error  Unnecessary escape character: \/                                                              no-useless-escape
+  2354:51  error  Unnecessary escape character: \/                                                              no-useless-escape
+  2369:53  error  Unnecessary escape character: \/                                                              no-useless-escape
+  2460:59  error  Unnecessary escape character: \/                                                              no-useless-escape
+  2463:73  error  Unnecessary escape character: \/                                                              no-useless-escape
+  2468:75  error  Unnecessary escape character: \/                                                              no-useless-escape
+  2477:78  error  Unnecessary escape character: \/                                                              no-useless-escape
+  2486:66  error  Unnecessary escape character: \/                                                              no-useless-escape
+  2944:18  error  'e' is defined but never used                                                                 no-unused-vars
+  2994:18  error  'e' is defined but never used                                                                 no-unused-vars
+  3050:20  error  'e' is defined but never used                                                                 no-unused-vars
+  3050:23  error  Empty block statement                                                                         no-empty
+  3121:18  error  'e' is defined but never used                                                                 no-unused-vars
+  3135:59  error  'idx' is defined but never used                                                               no-unused-vars
+  3154:22  error  'e' is defined but never used                                                                 no-unused-vars
+  3201:20  error  'e' is defined but never used                                                                 no-unused-vars
+  3296:13  error  'pageContent' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  3310:30  error  'symbol' is defined but never used                                                            no-unused-vars
+  3330:14  error  'error' is defined but never used                                                             no-unused-vars
+  3363:18  error  'e' is defined but never used                                                                 no-unused-vars
+  3434:18  error  'e' is defined but never used                                                                 no-unused-vars
+  3522:37  error  'symbol' is defined but never used                                                            no-unused-vars
+
+f:\crypto-dashboard\backend\TwelvedataService.js
+   80:27  error  'interval' is defined but never used                                                    no-unused-vars
+   80:37  error  'limit' is defined but never used                                                       no-unused-vars
+  104:11  error  'newKey' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backend\server.js
+    22:14  error  'process' is not defined                      no-undef
+    29:49  error  'process' is not defined                      no-undef
+    32:43  error  'process' is not defined                      no-undef
+    87:23  error  'process' is not defined                      no-undef
+   196:39  error  'process' is not defined                      no-undef
+  1228:20  error  'process' is not defined                      no-undef
+  1229:23  error  'process' is not defined                      no-undef
+  1526:9   error  Unexpected lexical declaration in case block  no-case-declarations
+  1527:9   error  Unexpected lexical declaration in case block  no-case-declarations
+  1606:9   error  Unexpected lexical declaration in case block  no-case-declarations
+  1607:9   error  Unexpected lexical declaration in case block  no-case-declarations
+  1682:9   error  Unexpected lexical declaration in case block  no-case-declarations
+  1683:9   error  Unexpected lexical declaration in case block  no-case-declarations
+  2204:20  error  'process' is not defined                      no-undef
+  2205:20  error  'process' is not defined                      no-undef
+  2283:25  error  'next' is defined but never used              no-unused-vars
+  2302:27  error  'req' is defined but never used               no-unused-vars
+  2499:1   error  'process' is not defined                      no-undef
+  2512:3   error  'process' is not defined                      no-undef
+
+f:\crypto-dashboard\backend\test-coordinates.js
+   9:39  error  'process' is not defined  no-undef
+  16:5   error  'process' is not defined  no-undef
+  70:5   error  'process' is not defined  no-undef
+  74:5   error  'process' is not defined  no-undef
+  79:3   error  'process' is not defined  no-undef
+
+f:\crypto-dashboard\backend\test-puppeteer.js
+  15:21  error  'process' is not defined       no-undef
+  16:22  error  'process' is not defined       no-undef
+  17:32  error  'process' is not defined       no-undef
+  26:12  error  'e' is defined but never used  no-unused-vars
+  65:5   error  'process' is not defined       no-undef
+
+f:\crypto-dashboard\backend\verify-clicks.js
+   21:5   error  'process' is not defined       no-undef
+   29:5   error  'process' is not defined       no-undef
+  130:5   error  'process' is not defined       no-undef
+  137:14  error  'e' is defined but never used  no-unused-vars
+  140:5   error  'process' is not defined       no-undef
+
+f:\crypto-dashboard\backend\verify-custom-browser.js
+   10:10  error  'execSync' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+   26:21  error  'process' is not defined                                                         no-undef
+   38:18  error  'process' is not defined                                                         no-undef
+   85:10  error  'e' is defined but never used                                                    no-unused-vars
+  136:10  error  'e' is defined but never used                                                    no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\check-api-permissions.js
+  257:5   error  'process' is not defined  no-undef
+  258:22  error  'process' is not defined  no-undef
+
+f:\crypto-dashboard\backup_extracted\comprehensive-key-test.js
+   7:23  error  'importJWK' is defined but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+   8:10  error  'createPrivateKey' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  30:34  error  'Buffer' is not defined                                                                  no-undef
+  36:21  error  'Buffer' is not defined                                                                  no-undef
+  63:28  error  'Buffer' is not defined                                                                  no-undef
+  64:26  error  'Buffer' is not defined                                                                  no-undef
+  74:17  error  'testKey' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\debug-private-key.js
+  53:25  error  'Buffer' is not defined  no-undef
+
+f:\crypto-dashboard\backup_extracted\detailed-key-debug.js
+  68:23  error  'Buffer' is not defined                                                              no-undef
+  98:15  error  'key' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\diagnose-api-issue.js
+   82:40  error  'Buffer' is not defined                 no-undef
+  148:20  error  'parseError' is defined but never used  no-unused-vars
+  330:5   error  'process' is not defined                no-undef
+  331:22  error  'process' is not defined                no-undef
+
+f:\crypto-dashboard\backup_extracted\dist\assets\index-Cmz6bLER.js
+  2:2942    error  'setImmediate' is not defined                                                       no-undef
+  2:3773    error  Unreachable code                                                                    no-unreachable
+  2:7795    error  'r' is defined but never used                                                       no-unused-vars
+  2:7797    error  Empty block statement                                                               no-empty
+  2:9210    error  't' is defined but never used                                                       no-unused-vars
+  2:9212    error  Empty block statement                                                               no-empty
+  2:12110   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:12210   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:12293   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:13113   error  Unexpected combined character in character class                                    no-misleading-character-class
+  2:15663   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:16563   error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:17279   error  't' is defined but never used                                                       no-unused-vars
+  2:18697   error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:20806   error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:20836   error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:20955   error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:21016   error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:23979   error  Unexpected control character(s) in regular expression: \x00, \x1f                   no-control-regex
+  2:26003   error  Expected to return a value in method 'get'                                          getter-return
+  2:26112   error  'Bp' is defined but never used                                                      no-unused-vars
+  2:26695   error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:27015   error  Invalid typeof comparison value                                                     valid-typeof
+  2:27188   error  Invalid typeof comparison value                                                     valid-typeof
+  2:33056   error  'n' is defined but never used                                                       no-unused-vars
+  2:34501   error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:48508   error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:54508   error  'n' is defined but never used                                                       no-unused-vars
+  2:60796   error  'l' is defined but never used                                                       no-unused-vars
+  2:60798   error  Empty block statement                                                               no-empty
+  2:72903   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:73371   error  'process' is not defined                                                            no-undef
+  2:73396   error  'process' is not defined                                                            no-undef
+  2:73466   error  'e' is defined but never used                                                       no-unused-vars
+  2:78113   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:79218   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:80906   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:82024   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:87586   error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:93802   error  Unnecessary escape character: \/                                                    no-useless-escape
+  2:100217  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:100309  error  Expected a 'break' statement before 'default'                                       no-fallthrough
+  2:100319  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:100397  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:100790  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:100864  error  Expected a 'break' statement before 'default'                                       no-fallthrough
+  2:100874  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:100942  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:101060  error  Expected a 'break' statement before 'default'                                       no-fallthrough
+  2:101242  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:101273  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:101391  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:101670  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:101701  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:101805  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102144  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102175  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102243  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102455  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102489  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102557  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102655  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102686  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:102752  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:104814  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:105938  error  'i' is defined but never used                                                       no-unused-vars
+  2:105940  error  Empty block statement                                                               no-empty
+  2:106217  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:109242  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:111520  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:112221  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:113162  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:113812  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:119892  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:120864  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:122035  error  's' is defined but never used                                                       no-unused-vars
+  2:124266  error  Expected a 'break' statement before 'default'                                       no-fallthrough
+  2:127972  error  'm' is defined but never used                                                       no-unused-vars
+  2:130226  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:131015  error  'l' is defined but never used                                                       no-unused-vars
+  2:131017  error  Empty block statement                                                               no-empty
+  2:131381  error  'e' is defined but never used                                                       no-unused-vars
+  2:131746  error  'c' is defined but never used                                                       no-unused-vars
+  2:131748  error  Empty block statement                                                               no-empty
+  2:133205  error  't' is defined but never used                                                       no-unused-vars
+  2:138701  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:138888  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:140084  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:140158  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:141540  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:142950  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:144166  error  Unexpected control character(s) in regular expression: \x00                         no-control-regex
+  2:144736  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:149313  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:149873  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:150218  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:150624  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:150738  error  Expected a 'break' statement before 'default'                                       no-fallthrough
+  2:150906  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:151178  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:151654  error  Expected a 'break' statement before 'case'                                          no-fallthrough
+  2:151793  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:151969  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:152051  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  2:156695  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:157829  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:160346  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  2:171902  error  '__REACT_DEVTOOLS_GLOBAL_HOOK__' is not defined                                     no-undef
+  2:172002  error  '_p' is defined but never used                                                      no-unused-vars
+  2:172005  error  Empty block statement                                                               no-empty
+  2:173260  error  '__REACT_DEVTOOLS_GLOBAL_HOOK__' is not defined                                     no-undef
+  2:173304  error  '__REACT_DEVTOOLS_GLOBAL_HOOK__' is not defined                                     no-undef
+  2:173353  error  't' is defined but never used                                                       no-unused-vars
+  2:173355  error  Empty block statement                                                               no-empty
+  2:173591  error  't' is assigned a value but never used                                              no-unused-vars
+  2:173692  error  'n' is defined but never used                                                       no-unused-vars
+  2:178228  error  'r' is defined but never used                                                       no-unused-vars
+  2:179165  error  'r' is defined but never used                                                       no-unused-vars
+  2:180194  error  'r' is defined but never used                                                       no-unused-vars
+  2:181798  error  'c' is defined but never used                                                       no-unused-vars
+  2:181800  error  Empty block statement                                                               no-empty
+  2:184329  error  'n' is assigned a value but never used                                              no-unused-vars
+  2:184590  error  'o' is defined but never used                                                       no-unused-vars
+  2:184592  error  Empty block statement                                                               no-empty
+  2:185945  error  'd' is defined but never used                                                       no-unused-vars
+  2:192919  error  't' is defined but never used                                                       no-unused-vars
+  2:192921  error  Empty block statement                                                               no-empty
+  2:193544  error  't' is defined but never used                                                       no-unused-vars
+  2:193678  error  'e' is defined but never used                                                       no-unused-vars
+  2:193810  error  'e' is defined but never used                                                       no-unused-vars
+  2:193849  error  'e' is defined but never used                                                       no-unused-vars
+  2:194610  error  'v' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:195305  error  'e' is defined but never used                                                       no-unused-vars
+  2:195307  error  Empty block statement                                                               no-empty
+  2:217919  error  'r' is defined but never used                                                       no-unused-vars
+  2:219229  error  'r' is defined but never used                                                       no-unused-vars
+  2:220176  error  'r' is defined but never used                                                       no-unused-vars
+  2:222160  error  'r' is defined but never used                                                       no-unused-vars
+  2:222808  error  'e' is defined but never used                                                       no-unused-vars
+  2:224355  error  'e' is defined but never used                                                       no-unused-vars
+  2:224357  error  Empty block statement                                                               no-empty
+  2:239814  error  'r' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:240548  error  's' is defined but never used                                                       no-unused-vars
+  2:249138  error  Unnecessary escape character: \-                                                    no-useless-escape
+  2:261210  error  'n' is defined but never used                                                       no-unused-vars
+  2:262221  error  't' is defined but never used                                                       no-unused-vars
+  2:262223  error  Empty block statement                                                               no-empty
+  2:263244  error  'e' is defined but never used                                                       no-unused-vars
+  2:263246  error  Empty block statement                                                               no-empty
+  2:263735  error  'e' is defined but never used                                                       no-unused-vars
+  2:263737  error  Empty block statement                                                               no-empty
+  2:264460  error  't' is defined but never used                                                       no-unused-vars
+  2:264931  error  'r' is defined but never used                                                       no-unused-vars
+  2:270452  error  'i' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:270655  error  'j' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:329915  error  'r' is defined but never used                                                       no-unused-vars
+  2:329917  error  Empty block statement                                                               no-empty
+  2:329998  error  'r' is defined but never used                                                       no-unused-vars
+  2:330000  error  Empty block statement                                                               no-empty
+  2:330018  error  'e' is defined but never used                                                       no-unused-vars
+  2:330540  error  'r' is defined but never used                                                       no-unused-vars
+  2:332669  error  'a' is defined but never used                                                       no-unused-vars
+  2:332985  error  'i' is defined but never used                                                       no-unused-vars
+  2:337981  error  'e' is defined but never used                                                       no-unused-vars
+  2:339614  error  'e' is defined but never used                                                       no-unused-vars
+  2:339616  error  Empty block statement                                                               no-empty
+  2:341172  error  'a' is defined but never used                                                       no-unused-vars
+  2:342199  error  't' is defined but never used                                                       no-unused-vars
+  2:342201  error  'r' is defined but never used                                                       no-unused-vars
+  2:342677  error  'n' is defined but never used                                                       no-unused-vars
+  2:342817  error  'r' is defined but never used                                                       no-unused-vars
+  2:346932  error  'q' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:346993  error  't' is assigned a value but never used                                              no-unused-vars
+  2:403538  error  'r' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:409270  error  Duplicate key 'width'                                                               no-dupe-keys
+  2:409283  error  Duplicate key 'fontSize'                                                            no-dupe-keys
+  2:472118  error  'i' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:489299  error  Duplicate key 'cursor'                                                              no-dupe-keys
+  2:495706  error  'r' is defined but never used                                                       no-unused-vars
+  2:495708  error  Empty block statement                                                               no-empty
+  2:495807  error  't' is defined but never used                                                       no-unused-vars
+  2:496497  error  'a' is defined but never used                                                       no-unused-vars
+  2:496895  error  't' is defined but never used                                                       no-unused-vars
+  2:497582  error  's' is defined but never used                                                       no-unused-vars
+  2:498377  error  'a' is defined but never used                                                       no-unused-vars
+  2:498379  error  Empty block statement                                                               no-empty
+  2:500312  error  'r' is defined but never used                                                       no-unused-vars
+  2:501209  error  'a' is defined but never used                                                       no-unused-vars
+  2:501634  error  't' is defined but never used                                                       no-unused-vars
+  2:501882  error  't' is defined but never used                                                       no-unused-vars
+  2:502497  error  'r' is assigned a value but never used                                              no-unused-vars
+  2:504342  error  'r' is assigned a value but never used                                              no-unused-vars
+  2:514212  error  'e' is defined but never used                                                       no-unused-vars
+  2:514214  error  Empty block statement                                                               no-empty
+  2:514872  error  'r' is defined but never used                                                       no-unused-vars
+  2:514874  error  Empty block statement                                                               no-empty
+  2:515996  error  't' is defined but never used                                                       no-unused-vars
+  2:515998  error  Empty block statement                                                               no-empty
+  2:519611  error  'a' is defined but never used                                                       no-unused-vars
+  2:519806  error  'i' is defined but never used                                                       no-unused-vars
+  2:519808  error  Empty block statement                                                               no-empty
+  2:520469  error  'n' is defined but never used                                                       no-unused-vars
+  2:521308  error  'e' is defined but never used                                                       no-unused-vars
+  2:521310  error  Empty block statement                                                               no-empty
+  2:521443  error  'e' is defined but never used                                                       no-unused-vars
+  2:521445  error  Empty block statement                                                               no-empty
+  2:525084  error  't' is defined but never used                                                       no-unused-vars
+  2:525379  error  'n' is defined but never used                                                       no-unused-vars
+  2:528544  error  'o' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:531366  error  'l' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:531368  error  'c' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:531389  error  'd' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:531391  error  'u' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:531412  error  'p' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:531488  error  'v' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:531534  error  'k' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  2:532132  error  'xe' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  2:532192  error  've' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  2:532283  error  'je' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  2:533273  error  'e' is defined but never used                                                       no-unused-vars
+  2:533275  error  Empty block statement                                                               no-empty
+  2:534070  error  'e' is defined but never used                                                       no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\dist\assets\index-DNDgXjeb.js
+  1:1641   error  'process' is not defined                                         no-undef
+  1:4849   error  Unnecessary escape character: \-                                 no-useless-escape
+  1:9046   error  'r' is defined but never used                                    no-unused-vars
+  1:11009  error  's' is defined but never used                                    no-unused-vars
+  1:11011  error  Empty block statement                                            no-empty
+  1:14207  error  'e' is defined but never used                                    no-unused-vars
+  1:25687  error  'r' is defined but never used                                    no-unused-vars
+  1:29913  error  't' is defined but never used                                    no-unused-vars
+  1:30963  error  'i' is defined but never used                                    no-unused-vars
+  1:32185  error  's' is defined but never used                                    no-unused-vars
+  1:34424  error  'u' is defined but never used                                    no-unused-vars
+  1:34646  error  'u' is defined but never used                                    no-unused-vars
+  1:35134  error  Expected a 'break' statement before 'case'                       no-fallthrough
+  1:35421  error  'n' is defined but never used                                    no-unused-vars
+  1:39020  error  'process' is not defined                                         no-undef
+  1:39120  error  'process' is not defined                                         no-undef
+  1:39608  error  Unexpected lexical declaration in case block                     no-case-declarations
+  1:40229  error  'process' is not defined                                         no-undef
+  1:42073  error  'I' is defined but never used                                    no-unused-vars
+  1:42103  error  'Buffer' is not defined                                          no-undef
+  1:42127  error  'O' is defined but never used                                    no-unused-vars
+  1:45065  error  'r' is defined but never used                                    no-unused-vars
+  1:45982  error  Expected a conditional expression and instead saw an assignment  no-cond-assign
+  1:49523  error  't' is defined but never used                                    no-unused-vars
+  1:49525  error  Empty block statement                                            no-empty
+  1:51924  error  'Buffer' is not defined                                          no-undef
+  1:52201  error  'w' is defined but never used                                    no-unused-vars
+  1:52231  error  'Buffer' is not defined                                          no-undef
+  1:52255  error  'S' is defined but never used                                    no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\dist\assets\vendor-ai-CmMy4WaU.js
+  1:2358  error  'i' is assigned a value but never used  no-unused-vars
+  1:2365  error  'a' is assigned a value but never used  no-unused-vars
+  1:4351  error  't' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\dist\assets\vendor-charts-BmtP_dn1.js
+  1:8282    error  's' is defined but never used               no-unused-vars
+  1:19531   error  Expected a 'break' statement before 'case'  no-fallthrough
+  1:19738   error  Expected a 'break' statement before 'case'  no-fallthrough
+  1:23585   error  'e' is defined but never used               no-unused-vars
+  1:23587   error  'i' is defined but never used               no-unused-vars
+  1:23589   error  's' is defined but never used               no-unused-vars
+  1:31613   error  'e' is defined but never used               no-unused-vars
+  1:31615   error  Empty block statement                       no-empty
+  1:31781   error  's' is defined but never used               no-unused-vars
+  1:31957   error  's' is defined but never used               no-unused-vars
+  1:32284   error  't' is defined but never used               no-unused-vars
+  1:32335   error  'e' is defined but never used               no-unused-vars
+  1:47158   error  't' is defined but never used               no-unused-vars
+  1:50866   error  't' is defined but never used               no-unused-vars
+  1:50868   error  'e' is defined but never used               no-unused-vars
+  1:50870   error  'i' is defined but never used               no-unused-vars
+  1:50872   error  's' is defined but never used               no-unused-vars
+  1:67476   error  't' is defined but never used               no-unused-vars
+  1:67478   error  'e' is defined but never used               no-unused-vars
+  1:67497   error  't' is defined but never used               no-unused-vars
+  1:67526   error  't' is defined but never used               no-unused-vars
+  1:67528   error  'e' is defined but never used               no-unused-vars
+  1:67530   error  'i' is defined but never used               no-unused-vars
+  1:67554   error  't' is defined but never used               no-unused-vars
+  1:67556   error  'e' is defined but never used               no-unused-vars
+  1:67558   error  'i' is defined but never used               no-unused-vars
+  1:67723   error  't' is defined but never used               no-unused-vars
+  1:67748   error  't' is defined but never used               no-unused-vars
+  1:70379   error  'e.width' is assigned to itself             no-self-assign
+  1:74522   error  'e' is defined but never used               no-unused-vars
+  1:82227   error  't' is defined but never used               no-unused-vars
+  1:82229   error  'e' is defined but never used               no-unused-vars
+  1:82260   error  't' is defined but never used               no-unused-vars
+  1:153138  error  'e' is defined but never used               no-unused-vars
+  1:157057  error  'e' is defined but never used               no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\dist\assets\vendor-react-Bn2hoZ3m.js
+  1:110    error  'global' is not defined                          no-undef
+  1:4765   error  'process' is not defined                         no-undef
+  1:4790   error  'process' is not defined                         no-undef
+  1:11682  error  '__REACT_DEVTOOLS_GLOBAL_HOOK__' is not defined  no-undef
+  1:11726  error  '__REACT_DEVTOOLS_GLOBAL_HOOK__' is not defined  no-undef
+  1:11775  error  't' is defined but never used                    no-unused-vars
+  1:11777  error  Empty block statement                            no-empty
+
+f:\crypto-dashboard\backup_extracted\dist\assets\vendor-utils-D6FhZjFG.js
+  1:1352   error  'global' is not defined                                                             no-undef
+  1:1785   error  'setImmediate' is not defined                                                       no-undef
+  1:2089   error  'process' is not defined                                                            no-undef
+  1:7427   error  'Buffer' is not defined                                                             no-undef
+  1:10088  error  'WorkerGlobalScope' is not defined                                                  no-undef
+  1:14433  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  1:14534  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  1:14711  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  1:14903  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  1:15051  error  Expected a conditional expression and instead saw an assignment                     no-cond-assign
+  1:20128  error  'r' is defined but never used                                                       no-unused-vars
+  1:24663  error  'r' is defined but never used                                                       no-unused-vars
+  1:27176  error  'r' is defined but never used                                                       no-unused-vars
+  1:27178  error  Empty block statement                                                               no-empty
+  1:28926  error  'e' is defined but never used                                                       no-unused-vars
+  1:28936  error  'e' is defined but never used                                                       no-unused-vars
+  1:28938  error  't' is defined but never used                                                       no-unused-vars
+  1:29765  error  'n' is defined but never used                                                       no-unused-vars
+  1:29767  error  Empty block statement                                                               no-empty
+  1:34726  error  'at' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34740  error  'ct' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34757  error  'lt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34769  error  'ut' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34784  error  'ft' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34795  error  'ht' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34802  error  'dt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34812  error  'pt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34828  error  'yt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34838  error  'vt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34852  error  'gt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34868  error  'mt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34900  error  'wt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34914  error  'bt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:34929  error  'xt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1:35483  error  'v' is defined but never used                                                       no-unused-vars
+  1:35485  error  Empty block statement                                                               no-empty
+  1:35608  error  'v' is defined but never used                                                       no-unused-vars
+  1:35610  error  Empty block statement                                                               no-empty
+  1:35696  error  'v' is defined but never used                                                       no-unused-vars
+  1:35698  error  Empty block statement                                                               no-empty
+  1:36007  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  1:36271  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  1:36307  error  Do not access Object.prototype method 'hasOwnProperty' from target object           no-prototype-builtins
+  1:37789  error  't' is defined but never used                                                       no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\fix-private-key.js
+  68:25  error  'Buffer' is not defined  no-undef
+
+f:\crypto-dashboard\backup_extracted\setup-coinbase-credentials.js
+  111:9  error  'response' is not defined  no-undef
+
+f:\crypto-dashboard\backup_extracted\src\App.jsx
+    1:28  error  'useRef' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                               no-unused-vars
+   67:7   error  'accountBalance' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u              no-unused-vars
+  233:10  error  'binanceDataWS' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  233:25  error  'setBinanceDataWS' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  234:10  error  'orderBookData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  234:25  error  'setOrderBookData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  235:10  error  'newsSentiment' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  238:22  error  'setShowHeader' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  240:10  error  'isLoading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                   no-unused-vars
+  243:10  error  'panelPosition' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  243:25  error  'setPanelPosition' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  244:10  error  'reconnectTrigger' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  244:28  error  'setReconnectTrigger' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+  245:10  error  'activeMainTab' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  245:25  error  'setActiveMainTab' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  248:10  error  'showAITradingBot' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  268:10  error  'riskManager' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+  272:10  error  'alertMonitor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+  273:10  error  'priceAlerts' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+  277:10  error  'marketDataService' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+  278:10  error  'unifiedDataSubscription' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  278:35  error  'setUnifiedDataSubscription' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  338:17  error  'suggestions' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\ai\AdvancedSentimentAnalysis.js
+  15:43  error  'newsData' is assigned a value but never used    no-unused-vars
+  15:60  error  'socialData' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\ai\MarketRegimeDetection.js
+  10:39  error  'timeframe' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\ai\PatternRecognitionEngine.js
+  18:29  error  'timeframe' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\ai\RiskAssessmentAI.js
+  16:41  error  'portfolioData' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\AITradingBotPanel.jsx
+   15:10  error    'pendingOrders' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                         no-unused-vars
+  117:6   warning  React Hook useEffect has missing dependencies: 'checkAndExecuteAutomatedTrades', 'generateAISuggestions', and 'selectedExchange'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  258:13  error    'result' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\AITradingSignalsPanel.jsx
+   62:6   warning  React Hook useEffect has missing dependencies: 'generateMarketRegimeSignals', 'generatePatternSignals', 'generatePriceSignals', and 'generateSentimentSignals'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  107:69  error    '_' is defined but never used                                                                                                                                                                                       no-unused-vars
+  107:72  error    'i' is defined but never used                                                                                                                                                                                       no-unused-vars
+  170:69  error    '_' is defined but never used                                                                                                                                                                                       no-unused-vars
+  170:72  error    'i' is defined but never used                                                                                                                                                                                       no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\AdvancedBacktestingPanel.jsx
+  17:37  error  'marketData' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\ApiKeyManager.jsx
+  30:10  error  'providers' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  39:10  error  'healthStatus' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\BacktestingEngine.jsx
+    1:17  error  'useState' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+    1:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+    1:38  error  'useMemo' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+   22:36  error  'timeframe' is assigned a value but never used                                                 no-unused-vars
+  102:9   error  'currentStreak' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  103:9   error  'streakType' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  366:41  error  'portfolio' is defined but never used                                                          no-unused-vars
+  421:41  error  'portfolio' is defined but never used                                                          no-unused-vars
+  491:41  error  'portfolio' is defined but never used                                                          no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\BacktestingPanel.jsx
+    1:38  error  'useMemo' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                         no-unused-vars
+   11:29  error  'marketData' is defined but never used                                                                 no-unused-vars
+   64:30  error  'setOptimizationParams' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  146:10  error  'optimizationErrors' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\CoinbaseAuthDiagnostic.jsx
+  113:9  error  'getStatusColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\CoinbaseConnectionManager.jsx
+   69:6  warning  React Hook useEffect has a missing dependency: 'loadBalances'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  165:9  error    'formatCrypto' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                     no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\CoinbaseConnectionTest.jsx
+  115:18  error  'corsError' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\CoinbaseCredentialTest.jsx
+  14:23  error  'setCredentials' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\CoinbaseIntegrationDemo.jsx
+   39:5  error  'error' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+   41:5  error  'disconnect' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  150:9  error  'getStatusIcon' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  165:9  error  'getStatusColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\CustomStrategies.jsx
+   95:41  error  'portfolio' is defined but never used  no-unused-vars
+  172:41  error  'portfolio' is defined but never used  no-unused-vars
+  227:41  error  'portfolio' is defined but never used  no-unused-vars
+  344:41  error  'portfolio' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\DataFetchingComparison.jsx
+  71:16  error  'error' is defined but never used  no-unused-vars
+  83:16  error  'error' is defined but never used  no-unused-vars
+  95:16  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\ErrorBoundary.jsx
+   20:35  error    'error' is defined but never used                                                                                               no-unused-vars
+  141:22  error    'process' is not defined                                                                                                        no-undef
+  151:20  error    'process' is not defined                                                                                                        no-undef
+  182:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  194:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+f:\crypto-dashboard\backup_extracted\src\components\PerformanceDashboard.jsx
+  4:10  error  'reinforcementLearning' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\PortfolioManagementPanel.jsx
+   16:16  error    'isRealPortfolioLoading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                            no-unused-vars
+   17:12  error    'realPortfolioError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                no-unused-vars
+   44:24  error    'setRiskSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                   no-unused-vars
+   86:10  error    'showRiskSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                  no-unused-vars
+   86:28  error    'setShowRiskSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                               no-unused-vars
+  260:6   warning  React Hook useCallback has missing dependencies: 'combinePortfolioData', 'isRealPortfolioConnected', and 'loadPortfolioData'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  569:9   error    'formatPercentage' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                  no-unused-vars
+  574:24  error    'ChartComponent' is defined but never used                                                                                                                                        no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\RealPortfolioTracker.jsx
+  23:10  error    'balances' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                              no-unused-vars
+  40:6   warning  React Hook useEffect has a missing dependency: 'loadPortfolioData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  51:6   warning  React Hook useEffect has a missing dependency: 'loadPortfolioData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\backup_extracted\src\components\SimpleApiKeyManager.jsx
+   29:10  error    'providers' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                           no-unused-vars
+   38:10  error    'healthStatus' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                        no-unused-vars
+   81:6   warning  React Hook useEffect has a missing dependency: 'handleAddApiKey'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  196:9   error    'getHealthColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                      no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\StrategyComparison.jsx
+    1:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+  104:9   error  'formatCurrency' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\StrategyExecutor.jsx
+    3:10  error    'portfolioManager' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                 no-unused-vars
+   65:10  error    'selectedStrategy' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                        no-unused-vars
+   73:28  error    'setAvailableSymbols' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                     no-unused-vars
+  111:6   warning  React Hook useEffect has a missing dependency: 'runActiveStrategies'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  139:23  error    'exchange' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                no-unused-vars
+  139:33  error    'timeframe' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                               no-unused-vars
+  202:31  error    'strategy' is defined but never used                                                                                    no-unused-vars
+  202:41  error    'marketData' is defined but never used                                                                                  no-unused-vars
+  210:30  error    'strategy' is defined but never used                                                                                    no-unused-vars
+  210:40  error    'marketData' is defined but never used                                                                                  no-unused-vars
+  218:36  error    'strategy' is defined but never used                                                                                    no-unused-vars
+  218:46  error    'marketData' is defined but never used                                                                                  no-unused-vars
+  242:34  error    'sizePercent' is defined but never used                                                                                 no-unused-vars
+  242:47  error    'price' is defined but never used                                                                                       no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\StrategyOptimizer.jsx
+    1:17  error  'useState' is defined but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+    1:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  233:5   error  'randomSeed' is assigned a value but never used                                   no-unused-vars
+  335:18  error  'error' is defined but never used                                                 no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\SymbolTester.jsx
+    6:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  106:21  error  'error' is defined but never used                                                 no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\components\TechnicalAnalysis.jsx
+  10:10  error    'historicalData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                         no-unused-vars
+  16:6   warning  React Hook useEffect has a missing dependency: 'loadHistoricalData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\backup_extracted\src\components\TradeJournalPanel.jsx
+  11:10  error    'emotions' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                            no-unused-vars
+  12:10  error    'marketConditions' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                    no-unused-vars
+  25:6   warning  React Hook useEffect has a missing dependency: 'loadJournalData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\backup_extracted\src\components\TradingBotSetupPanel.jsx
+  33:6  warning  React Hook useEffect has missing dependencies: 'checkResults' and 'runSetupCheck'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\backup_extracted\src\components\TradingPanel.jsx
+  81:6  warning  React Hook useEffect has a missing dependency: 'selectedExchange'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\backup_extracted\src\components\VirtualizedCryptoList.jsx
+  113:6  warning  React Hook useEffect has a missing dependency: 'filteredList'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\backup_extracted\src\examples\EnhancedRiskManagementDemo.jsx
+   3:10  error    'enhancedTradingBot' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                 no-unused-vars
+  66:6   warning  React Hook useEffect has a missing dependency: 'calculatePositionSize'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  71:6   warning  React Hook useEffect has a missing dependency: 'simulateDrawdown'. Either include it or remove the dependency array       react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\backup_extracted\src\examples\MemoizationExamples.jsx
+   2:54  error  'memoizeAsync' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                  no-unused-vars
+  33:7   error  'memoizedFetchPrice' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  43:7   error  'memoizedUserHistory' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\hooks\useMarketData.js
+  18:5   error  'executeWebSocketOperation' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  61:14  error  'error' is defined but never used                                                                          no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\hooks\useMemoized.js
+  26:6   warning  React Hook useCallback was passed a dependency list that is not an array literal. This means we can't statically verify whether you've passed the correct dependencies                                                           react-hooks/exhaustive-deps
+  54:37  warning  React Hook useMemo was passed a dependency list that is not an array literal. This means we can't statically verify whether you've passed the correct dependencies                                                               react-hooks/exhaustive-deps
+  54:37  warning  React Hook useMemo has a missing dependency: 'computeFn'. Either include it or remove the dependency array. If 'computeFn' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\backup_extracted\src\hooks\useUnifiedMarketData.js
+   9:10  error  'unifiedMarketDataService' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  10:10  error  'apiKeyManager' is defined but never used. Allowed unused vars must match /^[A-Z_]/u             no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\notifications\PriceAlertManager.js
+  40:33  error  'alertId' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\AlertSystem.js
+  198:27  error  'data' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\ApiKeyManager.js
+  457:32  error  'privateKey' is defined but never used                                                   no-unused-vars
+  480:13  error  'message' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\CoinbaseAdvancedTradeService.js
+  545:30  error  'privateKey' is defined but never used  no-unused-vars
+  545:42  error  'message' is defined but never used     no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\EnhancedRiskManagement.js
+  143:7  error  'symbol' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  147:7  error  'marketData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  198:7  error  'symbol' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  199:7  error  'side' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u        no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\ErrorHandler.js
+  385:9  error  'process' is not defined  no-undef
+
+f:\crypto-dashboard\backup_extracted\src\services\MarketDataService.js
+   17:10  error  'apiConfig' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  268:37  error  'symbol' is defined but never used                                                no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\OptimizedMarketDataService.js
+    7:3   error  'transformBinanceData' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+    8:3   error  'transformKlineData' is defined but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+   10:3   error  'createCacheKey' is defined but never used. Allowed unused vars must match /^[A-Z_]/u        no-unused-vars
+   13:10  error  'secureFetch' is defined but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+   13:23  error  'secureApiRequest' is defined but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  545:37  error  'symbol' is defined but never used                                                           no-unused-vars
+  563:37  error  'symbol' is defined but never used                                                           no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\PatternRecognition.js
+  22:29  error  'timeframe' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\RiskAssessment.js
+  20:41  error  'portfolioData' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\SentimentAnalysis.js
+  19:43  error  'newsData' is assigned a value but never used    no-unused-vars
+  19:60  error  'socialData' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\StrategyOptimizer.js
+  183:15  error  'bestResult' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\TechnicalAnalysis.js
+  190:11  error  'threshold' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\TradingManagement.js
+  190:32  error  'entryPrice' is defined but never used  no-unused-vars
+  210:57  error  'entryPrice' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\TradingService.js
+  578:13  error  'result' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\UnifiedMarketDataService.js
+   10:3   error  'errorHandler' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  383:50  error  'options' is defined but never used                                                  no-unused-vars
+  413:48  error  'options' is defined but never used                                                  no-unused-vars
+  438:40  error  'symbol' is defined but never used                                                   no-unused-vars
+  438:48  error  'options' is defined but never used                                                  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\exchange\BinanceClient.js
+  59:54  error  'reduceOnly' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  89:59  error  'postOnly' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\exchange\KrakenClient.js
+  89:59  error  'postOnly' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\services\exchange\KucoinClient.js
+  56:29  error  'quantity' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u       no-unused-vars
+  56:39  error  'quoteQuantity' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  86:59  error  'postOnly' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u       no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\strategies\MultiTimeframeStrategy.js
+  277:20  error  'intercept' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  332:7   error  'sumYY' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\utils\ApiConfig.js
+  37:11  error  'process' is not defined  no-undef
+  43:11  error  'process' is not defined  no-undef
+  44:11  error  'process' is not defined  no-undef
+  45:11  error  'process' is not defined  no-undef
+
+f:\crypto-dashboard\backup_extracted\src\utils\ApiKeyTest.js
+  44:13  error  'stats' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\utils\CoinbaseCredentialUpdater.js
+    7:10  error  'apiConfig' is defined but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+   24:13  error  'jwt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  107:18  error  'e' is defined but never used                                                        no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\utils\DataUtils.js
+  447:12  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\utils\QuickSystemCheck.js
+  94:15  error  'portfolioManager' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\utils\TradingBotSetupChecker.js
+  122:13  error  'tradingService' is not defined      no-undef
+  123:31  error  'tradingService' is not defined      no-undef
+  134:34  error  'tradingService' is not defined      no-undef
+  189:12  error  'tradingService' is not defined      no-undef
+  190:15  error  'tradingService' is not defined      no-undef
+  194:22  error  'tradingService' is not defined      no-undef
+  195:29  error  'tradingService' is not defined      no-undef
+  196:26  error  'tradingService' is not defined      no-undef
+  197:23  error  'tradingService' is not defined      no-undef
+  198:24  error  'tradingService' is not defined      no-undef
+  201:12  error  'tradingService' is not defined      no-undef
+  233:38  error  'SafeTradingWrapper' is not defined  no-undef
+  233:57  error  'tradingService' is not defined      no-undef
+  292:25  error  'portfolioManager' is not defined    no-undef
+  293:27  error  'portfolioManager' is not defined    no-undef
+  329:32  error  'tradingService' is not defined      no-undef
+
+f:\crypto-dashboard\backup_extracted\src\utils\memoize.js
+  134:45  error  'areEqual' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\utils\secureFetch.js
+  66:12  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\src\utils\testCoinbaseConnection.js
+  69:9  error  Parsing error: Unexpected keyword 'debugger'
+
+f:\crypto-dashboard\backup_extracted\test-after-fix.js
+  72:5   error  'process' is not defined  no-undef
+  73:22  error  'process' is not defined  no-undef
+
+f:\crypto-dashboard\backup_extracted\test-api-permissions.js
+   6:10  error  'apiConfig' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  45:16  error  'e' is defined but never used                                                     no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\test-coinbase-auth-fix.js
+   7:10  error  'apiConfig' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  73:16  error  'e' is defined but never used                                                     no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\test-updated-debugger.js
+  59:9  error  Parsing error: Unexpected keyword 'debugger'
+
+f:\crypto-dashboard\backup_extracted\test-your-credentials.js
+  18:14  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\backup_extracted\vite.config.js
+  57:30  error  'options' is defined but never used  no-unused-vars
+  58:37  error  'req' is defined but never used      no-unused-vars
+  58:42  error  'res' is defined but never used      no-unused-vars
+  61:50  error  'res' is defined but never used      no-unused-vars
+  64:50  error  'res' is defined but never used      no-unused-vars
+
+f:\crypto-dashboard\src\App.jsx
+    1:68  error  'memo' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                 no-unused-vars
+   28:10  error  'botControlService' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                    no-unused-vars
+   73:7   error  'accountBalance' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u              no-unused-vars
+  238:10  error  'binanceDataWS' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  238:25  error  'setBinanceDataWS' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  239:10  error  'orderBookData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  239:25  error  'setOrderBookData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  240:10  error  'newsSentiment' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  243:22  error  'setShowHeader' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  247:10  error  'isLoading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                   no-unused-vars
+  250:10  error  'panelPosition' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  250:25  error  'setPanelPosition' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  251:10  error  'reconnectTrigger' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  251:28  error  'setReconnectTrigger' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+  252:10  error  'activeMainTab' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  252:25  error  'setActiveMainTab' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  255:10  error  'showAITradingBot' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  275:10  error  'riskManager' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+  279:10  error  'alertMonitor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+  280:10  error  'priceAlerts' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+  282:10  error  'trustedSignalPayload' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u        no-unused-vars
+  283:10  error  'trustedSignalStatus' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+  286:10  error  'marketDataService' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+  288:10  error  'unifiedDataSubscription' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  288:35  error  'setUnifiedDataSubscription' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  289:9   error  'trustedSignalsManagerRef' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+  449:17  error  'suggestions' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+  527:16  error  'error' is defined but never used                                                                           no-unused-vars
+
+f:\crypto-dashboard\src\ai\AITradingSuggestions.js
+  11:7  error  'marketData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  12:7  error  'technicalData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\ai\AdvancedSentimentAnalysis.js
+  15:43  error  'newsData' is assigned a value but never used    no-unused-vars
+  15:60  error  'socialData' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\ai\MarketRegimeDetection.js
+  10:39  error  'timeframe' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\ai\PatternRecognitionEngine.js
+  18:29  error  'timeframe' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\ai\RiskAssessmentAI.js
+  16:41  error  'portfolioData' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\components\AITradingBotPanel.jsx
+   15:10  error    'pendingOrders' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                         no-unused-vars
+  117:6   warning  React Hook useEffect has missing dependencies: 'checkAndExecuteAutomatedTrades', 'generateAISuggestions', and 'selectedExchange'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  258:13  error    'result' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                no-unused-vars
+
+f:\crypto-dashboard\src\components\AITradingSignalsPanel.jsx
+   62:6   warning  React Hook useEffect has missing dependencies: 'generateMarketRegimeSignals', 'generatePatternSignals', 'generatePriceSignals', and 'generateSentimentSignals'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  107:69  error    '_' is defined but never used                                                                                                                                                                                       no-unused-vars
+  107:72  error    'i' is defined but never used                                                                                                                                                                                       no-unused-vars
+  170:69  error    '_' is defined but never used                                                                                                                                                                                       no-unused-vars
+  170:72  error    'i' is defined but never used                                                                                                                                                                                       no-unused-vars
+
+f:\crypto-dashboard\src\components\AdvancedBacktestingPanel.jsx
+  17:37  error  'marketData' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\components\ApiKeyManager.jsx
+  30:10  error  'providers' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  39:10  error  'healthStatus' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\BacktestingEngine.jsx
+    1:17  error  'useState' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+    1:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+    1:38  error  'useMemo' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+   22:36  error  'timeframe' is assigned a value but never used                                                 no-unused-vars
+  102:9   error  'currentStreak' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  103:9   error  'streakType' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  366:41  error  'portfolio' is defined but never used                                                          no-unused-vars
+  421:41  error  'portfolio' is defined but never used                                                          no-unused-vars
+  491:41  error  'portfolio' is defined but never used                                                          no-unused-vars
+
+f:\crypto-dashboard\src\components\BacktestingPanel.jsx
+    1:38  error  'useMemo' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                         no-unused-vars
+   11:29  error  'marketData' is defined but never used                                                                 no-unused-vars
+   64:30  error  'setOptimizationParams' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  146:10  error  'optimizationErrors' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+
+f:\crypto-dashboard\src\components\BitcoinScalpTradingPanel.jsx
+   17:46  error    'useCallback' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                          no-unused-vars
+   30:10  error    'filteredSignals' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                             no-unused-vars
+   30:27  error    'setFilteredSignals' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                          no-unused-vars
+   33:20  error    'setSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                 no-unused-vars
+   55:10  error    'showSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                no-unused-vars
+   55:24  error    'setShowSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                             no-unused-vars
+  126:6   warning  React Hook useEffect has a missing dependency: 'formatSignal'. Either include it or remove the dependency array             react-hooks/exhaustive-deps
+  298:6   warning  React Hook useEffect has a missing dependency: 'updateActiveTradePrices'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\BotConfigurationPanel.jsx
+    1:38  error    'useRef' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                     no-unused-vars
+    9:54  error    'autoTradingBot' is defined but never used                                                                        no-unused-vars
+   14:10  error    'editingConfig' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                     no-unused-vars
+   14:25  error    'setEditingConfig' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                  no-unused-vars
+   26:6   warning  React Hook useEffect has a missing dependency: 'updateMetrics'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  111:38  error    'type' is assigned a value but never used                                                                         no-unused-vars
+
+f:\crypto-dashboard\src\components\BotLearningDashboard.jsx
+  16:10  error  'refreshInterval' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\ButtonCoordinateConfig.jsx
+  35:14  error  'error' is defined but never used                                                         no-unused-vars
+  67:13  error  'response' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\CoinbaseAuthDiagnostic.jsx
+  113:9  error  'getStatusColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\CoinbaseConnectionManager.jsx
+   69:6  warning  React Hook useEffect has a missing dependency: 'loadBalances'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  165:9  error    'formatCrypto' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                     no-unused-vars
+
+f:\crypto-dashboard\src\components\CoinbaseConnectionTest.jsx
+  115:18  error  'corsError' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\components\CoinbaseCredentialTest.jsx
+  14:23  error  'setCredentials' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\CoinbaseIntegrationDemo.jsx
+   39:5  error  'error' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+   41:5  error  'disconnect' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  150:9  error  'getStatusIcon' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  165:9  error  'getStatusColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\CustomStrategies.jsx
+   95:41  error  'portfolio' is defined but never used  no-unused-vars
+  172:41  error  'portfolio' is defined but never used  no-unused-vars
+  227:41  error  'portfolio' is defined but never used  no-unused-vars
+  344:41  error  'portfolio' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\components\Dashboard.jsx
+  10:10  error  'botControlService' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\DataFetchingComparison.jsx
+  72:16  error  'error' is defined but never used  no-unused-vars
+  84:16  error  'error' is defined but never used  no-unused-vars
+  96:16  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\components\ErrorBoundary.jsx
+   20:35  error    'error' is defined but never used                                                                                               no-unused-vars
+  182:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  194:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+f:\crypto-dashboard\src\components\ForexTradingPanel.jsx
+    6:8   error    'axios' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                              no-unused-vars
+   95:25  warning  The ref value 'marketDataRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'marketDataRef.current' to a variable inside the effect, and use that variable in the cleanup function                                 react-hooks/exhaustive-deps
+  110:15  error    'events' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                    no-unused-vars
+  406:6   warning  React Hook useEffect has missing dependencies: 'executeForexTrade', 'isHighQualityScalpSignal', and 'settings.bidAskSpreadPips'. Either include them or remove the dependency array                                                                                                                       react-hooks/exhaustive-deps
+  582:6   warning  React Hook useEffect has missing dependencies: 'settings.bidAskSpreadPips' and 'settings.slippagePips'. Either include them or remove the dependency array. You can also replace multiple useState variables with useReducer if 'setClosedTrades' needs the current value of 'settings.bidAskSpreadPips'  react-hooks/exhaustive-deps
+  621:11  error    'currencyMap' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                               no-unused-vars
+  662:63  error    'atr' is defined but never used                                                                                                                                                                                                                                                                           no-unused-vars
+  834:11  error    'isWin' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                     no-unused-vars
+  883:6   warning  React Hook useCallback has missing dependencies: 'settings.bidAskSpreadPips' and 'settings.slippagePips'. Either include them or remove the dependency array                                                                                                                                              react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\HighConfidenceSignalDisplay.jsx
+   7:10  error    'refreshInterval' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                   no-unused-vars
+  32:6   warning  React Hook useEffect has a missing dependency: 'updateDisplay'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\IQCentTradingPanel.jsx
+   79:10  error  'notifications' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+   82:22  error  'setCurrencies' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  114:16  error  'err' is defined but never used                                                                no-unused-vars
+
+f:\crypto-dashboard\src\components\InfiniteCapabilitiesMonitor.jsx
+   112:10  error    'marketDataService' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                 no-unused-vars
+   118:10  error    'loading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                           no-unused-vars
+   189:18  error    'backendErr' is defined but never used                                                                                                                                                                                                                                                            no-unused-vars
+   229:22  error    'e' is defined but never used                                                                                                                                                                                                                                                                     no-unused-vars
+   229:25  error    Empty block statement                                                                                                                                                                                                                                                                             no-empty
+   232:18  error    'directErr' is defined but never used                                                                                                                                                                                                                                                             no-unused-vars
+   246:18  error    'cacheErr' is defined but never used                                                                                                                                                                                                                                                              no-unused-vars
+   246:28  error    Empty block statement                                                                                                                                                                                                                                                                             no-empty
+   317:9   error    'runAllAnalyses' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                    no-unused-vars
+   562:6   warning  React Hook useCallback has an unnecessary dependency: 'selectedExchange'. Either exclude it or remove the dependency array                                                                                                                                                                        react-hooks/exhaustive-deps
+   631:85  error    'isClosed' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                          no-unused-vars
+  1051:40  warning  The ref value 'lastEmittedSignalsRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'lastEmittedSignalsRef.current' to a variable inside the effect, and use that variable in the cleanup function         react-hooks/exhaustive-deps
+  1055:6   warning  React Hook useEffect has missing dependencies: 'selectedExchange' and 'setupBinanceRealTimeStream'. Either include them or remove the dependency array. You can also replace multiple useState variables with useReducer if 'setConnectionDetails' needs the current value of 'selectedExchange'  react-hooks/exhaustive-deps
+  1160:9   error    'directionColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                    no-unused-vars
+
+f:\crypto-dashboard\src\components\InfiniteMonitorSignalDashboard.jsx
+   8:38  error  'useCallback' is defined but never used. Allowed unused vars must match /^[A-Z_]/u              no-unused-vars
+   8:51  error  'useMemo' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                  no-unused-vars
+  15:10  error  'backtestEngine' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  20:19  error  'setFilters' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+
+f:\crypto-dashboard\src\components\LiveSignalMonitor.jsx
+  14:65  error  'autoRefresh' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\components\MLScalpTradingPanel.jsx
+   14:46  error  'useCallback' is defined but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+   36:10  error  'chartData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+   36:21  error  'setChartData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+   38:10  error  'loading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u       no-unused-vars
+   38:19  error  'setLoading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+  345:13  error  'tradeId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u       no-unused-vars
+  362:15  error  'exitPrice' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+
+f:\crypto-dashboard\src\components\PerformanceDashboard.jsx
+  4:10  error  'reinforcementLearning' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\PortfolioManagementPanel.jsx
+   16:16  error    'isRealPortfolioLoading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                            no-unused-vars
+   17:12  error    'realPortfolioError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                no-unused-vars
+   44:24  error    'setRiskSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                   no-unused-vars
+   86:10  error    'showRiskSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                  no-unused-vars
+   86:28  error    'setShowRiskSettings' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                               no-unused-vars
+  260:6   warning  React Hook useCallback has missing dependencies: 'combinePortfolioData', 'isRealPortfolioConnected', and 'loadPortfolioData'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  569:9   error    'formatPercentage' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                  no-unused-vars
+  574:24  error    'ChartComponent' is defined but never used                                                                                                                                        no-unused-vars
+
+f:\crypto-dashboard\src\components\RealPortfolioTracker.jsx
+  23:10  error    'balances' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                              no-unused-vars
+  40:6   warning  React Hook useEffect has a missing dependency: 'loadPortfolioData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  51:6   warning  React Hook useEffect has a missing dependency: 'loadPortfolioData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\ScalpTradingPanel.jsx
+   14:8   error    'axios' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                                                                                  no-unused-vars
+   68:9   error    'signalCounterRef' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                                                              no-unused-vars
+  127:23  warning  The ref value 'marketDataRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'marketDataRef.current' to a variable inside the effect, and use that variable in the cleanup function                                                                                     react-hooks/exhaustive-deps
+  130:27  warning  The ref value 'multiTimeframeRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'multiTimeframeRef.current' to a variable inside the effect, and use that variable in the cleanup function                                                                             react-hooks/exhaustive-deps
+  163:6   warning  React Hook useEffect has a missing dependency: 'symbols'. Either include it or remove the dependency array                                                                                                                                                                                                                                                    react-hooks/exhaustive-deps
+  341:6   warning  React Hook useEffect has missing dependencies: 'executeSignal', 'settings.autoExecute', 'settings.confidenceThreshold', and 'settings.maxSignalsPerType'. Either include them or remove the dependency array. You can also replace multiple useState variables with useReducer if 'setSignalHistory' needs the current value of 'settings.maxSignalsPerType'  react-hooks/exhaustive-deps
+  455:6   warning  React Hook useEffect has a missing dependency: 'closeTrade'. Either include it or remove the dependency array                                                                                                                                                                                                                                                 react-hooks/exhaustive-deps
+  584:6   warning  React Hook useCallback has a missing dependency: 'currentPrices'. Either include it or remove the dependency array                                                                                                                                                                                                                                            react-hooks/exhaustive-deps
+  638:11  error    'streakStats' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                                                                   no-unused-vars
+  692:9   error    'getConfidenceColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                                                            no-unused-vars
+  700:9   error    'getDirectionColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                                                             no-unused-vars
+  705:9   error    'getRegimeColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                                                                                                                                                                                                                                                no-unused-vars
+
+f:\crypto-dashboard\src\components\SignalListPanel.jsx
+   87:9   error  'confidence' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  310:11  error  'now' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+
+f:\crypto-dashboard\src\components\SimpleApiKeyManager.jsx
+   28:10  error    'providers' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                           no-unused-vars
+   37:10  error    'healthStatus' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                        no-unused-vars
+   80:6   warning  React Hook useEffect has a missing dependency: 'handleAddApiKey'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  195:9   error    'getHealthColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                      no-unused-vars
+
+f:\crypto-dashboard\src\components\StrategyComparison.jsx
+    1:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+  104:9   error  'formatCurrency' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\components\StrategyExecutor.jsx
+    3:10  error    'portfolioManager' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                 no-unused-vars
+   65:10  error    'selectedStrategy' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                        no-unused-vars
+   73:28  error    'setAvailableSymbols' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                     no-unused-vars
+  111:6   warning  React Hook useEffect has a missing dependency: 'runActiveStrategies'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  139:23  error    'exchange' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                                no-unused-vars
+  139:33  error    'timeframe' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                               no-unused-vars
+  202:31  error    'strategy' is defined but never used                                                                                    no-unused-vars
+  202:41  error    'marketData' is defined but never used                                                                                  no-unused-vars
+  210:30  error    'strategy' is defined but never used                                                                                    no-unused-vars
+  210:40  error    'marketData' is defined but never used                                                                                  no-unused-vars
+  218:36  error    'strategy' is defined but never used                                                                                    no-unused-vars
+  218:46  error    'marketData' is defined but never used                                                                                  no-unused-vars
+  242:34  error    'sizePercent' is defined but never used                                                                                 no-unused-vars
+  242:47  error    'price' is defined but never used                                                                                       no-unused-vars
+
+f:\crypto-dashboard\src\components\StrategyOptimizer.jsx
+    1:17  error  'useState' is defined but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+    1:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  233:5   error  'randomSeed' is assigned a value but never used                                   no-unused-vars
+  335:18  error  'error' is defined but never used                                                 no-unused-vars
+
+f:\crypto-dashboard\src\components\SymbolTester.jsx
+    6:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  107:21  error  'error' is defined but never used                                                 no-unused-vars
+
+f:\crypto-dashboard\src\components\TechnicalAnalysis.jsx
+  10:10  error    'historicalData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                         no-unused-vars
+  16:6   warning  React Hook useEffect has a missing dependency: 'loadHistoricalData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\TradeArrowOverlay.jsx
+  64:6  warning  React Hook useEffect has missing dependencies: 'handleMouseMove' and 'handleMouseUp'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\TradeJournalPanel.jsx
+  11:10  error    'emotions' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                            no-unused-vars
+  12:10  error    'marketConditions' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                    no-unused-vars
+  25:6   warning  React Hook useEffect has a missing dependency: 'loadJournalData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\TradingBotSetupPanel.jsx
+  33:6  warning  React Hook useEffect has missing dependencies: 'checkResults' and 'runSetupCheck'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\TradingPanel.jsx
+  81:6  warning  React Hook useEffect has a missing dependency: 'selectedExchange'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\components\TradingPortalPanel.jsx
+   9:3  error  'botLog' is defined but never used     no-unused-vars
+  10:3  error  'setBotLog' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\components\TrustedSignalPanel.jsx
+   107:7   error    'deriveDurationMinutes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u       no-unused-vars
+   327:5   error    'winRate' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                     no-unused-vars
+   337:9   error    'currentSpread' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+   346:9   error    'cooperative' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+   623:3   error    'tradingService' is defined but never used                                                                  no-unused-vars
+   632:10  error    'stopTradingNotified' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+   635:29  error    'setShowTradingPortal' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u        no-unused-vars
+   638:20  error    'setBotStats' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+   712:6   warning  React Hook useEffect has a missing dependency: 'payload'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+   860:30  error    'symbol' is defined but never used                                                                          no-unused-vars
+   860:38  error    'side' is defined but never used                                                                            no-unused-vars
+   874:9   error    'handleStopTradingSoon' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u       no-unused-vars
+   892:9   error    'tradingFreezeSignal' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+  1341:29  error    'emittedAt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                   no-unused-vars
+  1486:34  error    'index' is defined but never used                                                                           no-unused-vars
+
+f:\crypto-dashboard\src\components\VirtualizedCryptoList.jsx
+  113:6  warning  React Hook useEffect has a missing dependency: 'filteredList'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\examples\EnhancedRiskManagementDemo.jsx
+   3:10  error    'enhancedTradingBot' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                                 no-unused-vars
+  66:6   warning  React Hook useEffect has a missing dependency: 'calculatePositionSize'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  71:6   warning  React Hook useEffect has a missing dependency: 'simulateDrawdown'. Either include it or remove the dependency array       react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\examples\MemoizationExamples.jsx
+   2:54  error  'memoizeAsync' is defined but never used. Allowed unused vars must match /^[A-Z_]/u                  no-unused-vars
+  33:7   error  'memoizedFetchPrice' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  43:7   error  'memoizedUserHistory' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\hooks\useMarketData.js
+  18:5   error  'executeWebSocketOperation' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  61:14  error  'error' is defined but never used                                                                          no-unused-vars
+
+f:\crypto-dashboard\src\hooks\useMemoized.js
+  26:6   warning  React Hook useCallback was passed a dependency list that is not an array literal. This means we can't statically verify whether you've passed the correct dependencies                                                           react-hooks/exhaustive-deps
+  54:37  warning  React Hook useMemo was passed a dependency list that is not an array literal. This means we can't statically verify whether you've passed the correct dependencies                                                               react-hooks/exhaustive-deps
+  54:37  warning  React Hook useMemo has a missing dependency: 'computeFn'. Either include it or remove the dependency array. If 'computeFn' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
+
+f:\crypto-dashboard\src\hooks\useUnifiedMarketData.js
+   9:10  error  'unifiedMarketDataService' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  10:10  error  'apiKeyManager' is defined but never used. Allowed unused vars must match /^[A-Z_]/u             no-unused-vars
+
+f:\crypto-dashboard\src\notifications\PriceAlertManager.js
+  40:33  error  'alertId' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\AdaptiveMarketAnalyzer.js
+  123:11  error  'start' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  252:45  error  'indicators' is defined but never used                                                     no-unused-vars
+  320:11  error  'oldParams' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  376:11  error  'regime' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+
+f:\crypto-dashboard\src\services\AdaptiveSignalGenerator.js
+  208:14  error  'error' is defined but never used  no-unused-vars
+  237:14  error  'error' is defined but never used  no-unused-vars
+  262:14  error  'error' is defined but never used  no-unused-vars
+  351:14  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\AlertSystem.js
+  198:27  error  'data' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\ApiKeyManager.js
+  461:32  error  'privateKey' is defined but never used                                                   no-unused-vars
+  484:13  error  'message' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\AutoRecoveryHandler.js
+  49:62  error  'skipRecovery' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\AutoSignalExecutor.js
+  13:10  error  'convertSymbolToForex' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\BinanceWebSocketService.js
+  287:47  error  'identifier' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\BitcoinScalpTrader.js
+   83:13  error  'volumes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  369:17  error  'signal' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+
+f:\crypto-dashboard\src\services\BotControlService.js
+  307:5   error  Unnecessary try/catch wrapper                                                             no-useless-catch
+  319:18  error  'e' is defined but never used                                                             no-unused-vars
+  649:13  error  'waitedMs' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  795:13  error  'waitedMs' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  810:18  error  'e' is defined but never used                                                             no-unused-vars
+
+f:\crypto-dashboard\src\services\CandlePatternAnalyzer.js
+   76:25  error  'previous' is defined but never used                                                       no-unused-vars
+   76:35  error  'priceData' is defined but never used                                                      no-unused-vars
+  218:11  error  'prevRange' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  418:14  error  'error' is defined but never used                                                          no-unused-vars
+
+f:\crypto-dashboard\src\services\CoinbaseAdvancedTradeService.js
+  545:30  error  'privateKey' is defined but never used  no-unused-vars
+  545:42  error  'message' is defined but never used     no-unused-vars
+
+f:\crypto-dashboard\src\services\DynamicPositionSizing.js
+  222:5  error  'signalConfidence' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\EconomicCalendarService.js
+   66:20  error  'e' is defined but never used              no-unused-vars
+   66:23  error  Empty block statement                      no-empty
+  119:45  error  'pair' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\EnhancedRiskManagement.js
+  143:7  error  'symbol' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  147:7  error  'marketData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  198:7  error  'symbol' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  199:7  error  'side' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u        no-unused-vars
+
+f:\crypto-dashboard\src\services\ErrorHandler.js
+  385:9  error  'process' is not defined  no-undef
+
+f:\crypto-dashboard\src\services\FeeAwarePositionSizer.js
+   69:34  error  'exitStrategy' is assigned a value but never used  no-unused-vars
+  222:14  error  'e' is defined but never used                      no-unused-vars
+  230:30  error  'confidence' is defined but never used             no-unused-vars
+  282:20  error  'tradeId' is defined but never used                no-unused-vars
+  292:22  error  'tradeId' is defined but never used                no-unused-vars
+
+f:\crypto-dashboard\src\services\ForexMarketDataService.js
+  208:41  error  Unnecessary escape character: \/  no-useless-escape
+
+f:\crypto-dashboard\src\services\ForexScalpSignals.js
+   839:11  error  'previousRSI' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+   905:11  error  'previousK' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+   906:11  error  'previousD' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+   947:11  error  'currentMACD' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+   948:11  error  'currentSignal' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u       no-unused-vars
+   950:11  error  'previousHistogram' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+   998:11  error  'distanceFromMiddle' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  1225:11  error  'closes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u              no-unused-vars
+  1358:11  error  'closes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u              no-unused-vars
+  1510:11  error  'sma' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                 no-unused-vars
+  1609:33  error  'current' is defined but never used                                                                 no-unused-vars
+  1803:11  error  'activeFamilies' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  2086:11  error  'highs' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  2087:11  error  'lows' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+  2112:11  error  'volumes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u             no-unused-vars
+  2114:11  error  'sma20' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  2115:11  error  'sma50' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  2116:11  error  'currentPrice' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u        no-unused-vars
+  2126:11  error  'isConsolidating' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  2174:11  error  'closes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u              no-unused-vars
+  2333:68  error  'vol' is defined but never used                                                                     no-unused-vars
+  2593:39  error  'symbol' is defined but never used                                                                  no-unused-vars
+  2685:38  error  'symbol' is defined but never used                                                                  no-unused-vars
+  2694:13  error  'next' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+  2740:29  error  'direction' is defined but never used                                                               no-unused-vars
+  2861:31  error  'priceData' is defined but never used                                                               no-unused-vars
+  2861:42  error  'symbol' is defined but never used                                                                  no-unused-vars
+  2961:39  error  'symbol' is defined but never used                                                                  no-unused-vars
+  3011:13  error  'prev2' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  3180:39  error  'symbol' is defined but never used                                                                  no-unused-vars
+  3235:11  error  'tokyoOpen' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+  3347:11  error  'prev2' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  3586:41  error  'symbol' is defined but never used                                                                  no-unused-vars
+  3769:56  error  'allPairData' is defined but never used                                                             no-unused-vars
+  3889:42  error  'currentSignalType' is defined but never used                                                       no-unused-vars
+
+f:\crypto-dashboard\src\services\IQCentBalanceScraper.js
+  220:13  error  Parsing error: Identifier 'maxCheckInterval' has already been declared
+
+f:\crypto-dashboard\src\services\IQCentBotAdapter.js
+  9:56  error  'normalizeCurrency' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\IQCentBotLearner.js
+  228:53  error  'type' is defined but never used                                                           no-unused-vars
+  286:53  error  'type' is defined but never used                                                           no-unused-vars
+  360:22  error  'actionType' is defined but never used                                                     no-unused-vars
+  581:11  error  'poolStats' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  582:11  error  'otcStats' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+  634:29  error  'tradingPair' is defined but never used                                                    no-unused-vars
+
+f:\crypto-dashboard\src\services\IQCentStateMonitor.js
+  38:11  error  Parsing error: Identifier 'maxCheckTimeout' has already been declared
+
+f:\crypto-dashboard\src\services\InfiniteMonitorBacktestingEngine.js
+  237:13  error  'losses' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\InfiniteMonitorRealTimeAlerts.js
+  124:11  error  'borderColor' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\LiveSignalGenerator.js
+   90:11  error  'macdRecent' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  300:11  error  'fib382' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  301:11  error  'fib236' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  357:11  error  'r2' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u          no-unused-vars
+  358:11  error  's2' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u          no-unused-vars
+
+f:\crypto-dashboard\src\services\MLSignalOptimizer.js
+  341:14  error  'error' is defined but never used  no-unused-vars
+  369:14  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\MLSignalPredictor.js
+  156:17  error  '_' is defined but never used  no-unused-vars
+  174:17  error  '_' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\MarketDataService.js
+  282:37  error  'symbol' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\MomentumTrendAnalysisService.js
+  247:34  error  'trendInfo' is defined but never used                                                            no-unused-vars
+  398:11  error  'reversalSignals' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\OpportunityDetectionService.js
+  272:11  error  'swingHigh' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  273:11  error  'swingLow' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u   no-unused-vars
+
+f:\crypto-dashboard\src\services\OptimizedMarketDataService.js
+    7:3   error  'transformBinanceData' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+    8:3   error  'transformKlineData' is defined but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+   10:3   error  'createCacheKey' is defined but never used. Allowed unused vars must match /^[A-Z_]/u        no-unused-vars
+   13:10  error  'secureFetch' is defined but never used. Allowed unused vars must match /^[A-Z_]/u           no-unused-vars
+   13:23  error  'secureApiRequest' is defined but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  695:37  error  'symbol' is defined but never used                                                           no-unused-vars
+  713:37  error  'symbol' is defined but never used                                                           no-unused-vars
+  764:3   error  Duplicate name 'getPopularSymbols'                                                           no-dupe-class-members
+
+f:\crypto-dashboard\src\services\PatternRecognition.js
+  22:29  error  'timeframe' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\PuppeteerBotClient.js
+  101:59  error  'error' is defined but never used  no-unused-vars
+  281:20  error  'e' is defined but never used      no-unused-vars
+
+f:\crypto-dashboard\src\services\PuppeteerBotWarmupSequence.js
+  187:13  error  'elapsed' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  250:13  error  'elapsed' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  573:13  error  'elapsed' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  644:13  error  'elapsed' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\PuppeteerBotWarmupSequenceOptimized.js
+  758:13  error  'timeoutData' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\RealtimeMLPredictor.js
+  268:50  error  'indicators' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\RetryManager.js
+  187:9   error  'lastError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  253:48  error  'context' is assigned a value but never used                                               no-unused-vars
+  279:9   error  'lastError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\RiskAssessment.js
+  20:41  error  'portfolioData' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\ScalpExitStrategy.js
+  122:13  error  'highestHigh' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  132:13  error  'lowestLow' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+  265:45  error  'currentCandle' is assigned a value but never used                                           no-unused-vars
+  265:67  error  'priceData' is assigned a value but never used                                               no-unused-vars
+  461:65  error  'profitPercent' is defined but never used                                                    no-unused-vars
+  461:80  error  'reason' is defined but never used                                                           no-unused-vars
+  472:61  error  'remainingPercentage' is defined but never used                                              no-unused-vars
+
+f:\crypto-dashboard\src\services\ScalpMLBackendStorage.js
+   79:20  error  'require' is not defined       no-undef
+   80:22  error  'require' is not defined       no-undef
+   88:16  error  'e' is defined but never used  no-unused-vars
+  318:39  error  'batch' is not defined         no-undef
+  394:20  error  'e' is defined but never used  no-unused-vars
+  458:16  error  'e' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\ScalpSignalGeneratorML.js
+  83:34  error  Parsing error: Unexpected token Signals
+
+f:\crypto-dashboard\src\services\ScalpSignalValidator.js
+  157:14  error  'e' is defined but never used          no-unused-vars
+  198:14  error  'e' is defined but never used          no-unused-vars
+  207:35  error  'direction' is defined but never used  no-unused-vars
+  223:14  error  'e' is defined but never used          no-unused-vars
+  256:14  error  'e' is defined but never used          no-unused-vars
+
+f:\crypto-dashboard\src\services\SentimentAnalysis.js
+  19:43  error  'newsData' is assigned a value but never used    no-unused-vars
+  19:60  error  'socialData' is assigned a value but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\SharedPuppeteerBot.js
+  13:42  error  'setupCleanup' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\SignalPerformanceTracker.js
+  257:25  error  'perf' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\SignalValidator.js
+  418:11  error  'volumes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u       no-unused-vars
+  669:26  error  'trend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+  925:11  error  'currentPrice' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\SignalWeightingEngine.js
+  157:48   error  'callSignals' is not defined                                                           no-undef
+  157:68   error  'putSignals' is not defined                                                            no-undef
+  157:98   error  'callSignals' is not defined                                                           no-undef
+  157:118  error  'putSignals' is not defined                                                            no-undef
+  234:11   error  'types' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\SmartOrderExecutor.js
+  45:66  error  '_' is defined but never used  no-unused-vars
+  46:66  error  '_' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\SmartPageRefresh.js
+  225:18  error  'e' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\SmartSignalFilter.js
+  209:11  error  'performanceTierInfo' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  235:34  error  'baseConfidence' is defined but never used                                                           no-unused-vars
+
+f:\crypto-dashboard\src\services\StrategyOptimizer.js
+  183:15  error  'bestResult' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\TechnicalAnalysis.js
+  305:11  error  'threshold' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\TradeExecutionValidator.js
+  137:18  error  'e' is defined but never used      no-unused-vars
+  187:14  error  'error' is defined but never used  no-unused-vars
+  302:14  error  'error' is defined but never used  no-unused-vars
+  313:14  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\TradingManagement.js
+  190:32  error  'entryPrice' is defined but never used  no-unused-vars
+  210:57  error  'entryPrice' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\TradingService.js
+  139:3   error  Duplicate name 'getConnectedExchanges'                                                  no-dupe-class-members
+  141:17  error  '_' is defined but never used                                                           no-unused-vars
+  142:18  error  '_' is defined but never used                                                           no-unused-vars
+  203:20  error  'IQCentClient' is not defined                                                           no-undef
+  657:13  error  'result' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\TrustedSignalDataService.js
+   980:14  error  'error' is defined but never used   no-unused-vars
+  1027:17  error  Empty block statement               no-empty
+  1072:13  error  '_' is defined but never used       no-unused-vars
+  1463:14  error  'signal' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\UltraFastScalpSignals.js
+  119:13  error  'times' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u            no-unused-vars
+  181:13  error  'kPrevPrev' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u        no-unused-vars
+  396:13  error  'pinBarBodyRatio' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  677:14  error  'e' is defined but never used                                                                    no-unused-vars
+  742:14  error  'e' is defined but never used                                                                    no-unused-vars
+  752:15  error  'slice_close' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  764:14  error  'e' is defined but never used                                                                    no-unused-vars
+  787:14  error  'e' is defined but never used                                                                    no-unused-vars
+  840:14  error  'e' is defined but never used                                                                    no-unused-vars
+  864:14  error  'e' is defined but never used                                                                    no-unused-vars
+  897:14  error  'e' is defined but never used                                                                    no-unused-vars
+  920:14  error  'e' is defined but never used                                                                    no-unused-vars
+  944:14  error  'e' is defined but never used                                                                    no-unused-vars
+
+f:\crypto-dashboard\src\services\UnifiedConnectionManager.js
+  103:11  error  'results' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\UnifiedMarketDataService.js
+   10:3   error  'errorHandler' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  383:50  error  'options' is defined but never used                                                  no-unused-vars
+  413:48  error  'options' is defined but never used                                                  no-unused-vars
+  438:40  error  'symbol' is defined but never used                                                   no-unused-vars
+  438:48  error  'options' is defined but never used                                                  no-unused-vars
+
+f:\crypto-dashboard\src\services\UniversalMarketAnalysisEngine.js
+    26:3   error  'getMultiTimeframeSettings' is defined but never used. Allowed unused vars must match /^[A-Z_]/u         no-unused-vars
+    30:3   error  'getBinaryModeConfidenceThreshold' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+   324:13  error  'allMetrics' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+   416:16  error  'idx' is defined but never used                                                                          no-unused-vars
+   441:11  error  'holdVotes' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                no-unused-vars
+   485:11  error  'regime' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u                   no-unused-vars
+   486:11  error  'volatility' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u               no-unused-vars
+  1337:3   error  Duplicate name 'selectOptimalStrategy'                                                                   no-dupe-class-members
+
+f:\crypto-dashboard\src\services\exchange\BaseExchangeClient.js
+  79:25  error  'method' is defined but never used    no-unused-vars
+  79:33  error  'endpoint' is defined but never used  no-unused-vars
+  79:43  error  'options' is defined but never used   no-unused-vars
+
+f:\crypto-dashboard\src\services\exchange\BinanceClient.js
+  58:26  error  'params' is defined but never used                                                        no-unused-vars
+  72:59  error  'postOnly' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\exchange\CoinbaseClient.js
+  72:26  error  'params' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\services\exchange\ExchangeClientFactory.js
+  16:10  error  'getExchangeConfig' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\exchange\KrakenClient.js
+  58:26  error  'params' is defined but never used                                                        no-unused-vars
+  72:59  error  'postOnly' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\services\exchange\KucoinClient.js
+  55:26  error  'params' is defined but never used                                                        no-unused-vars
+  69:59  error  'postOnly' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\strategies\MultiTimeframeStrategy.js
+  277:20  error  'intercept' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  332:7   error  'sumYY' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+
+f:\crypto-dashboard\src\utils\ApiConfig.js
+  44:11  error  'process' is not defined  no-undef
+  50:11  error  'process' is not defined  no-undef
+  51:11  error  'process' is not defined  no-undef
+  52:11  error  'process' is not defined  no-undef
+
+f:\crypto-dashboard\src\utils\ApiKeyTest.js
+  44:13  error  'stats' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\utils\CoinbaseCredentialUpdater.js
+    7:10  error  'apiConfig' is defined but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+   24:13  error  'jwt' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+  107:18  error  'e' is defined but never used                                                        no-unused-vars
+
+f:\crypto-dashboard\src\utils\DataUtils.js
+  447:12  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\utils\QuickSystemCheck.js
+  94:15  error  'portfolioManager' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+f:\crypto-dashboard\src\utils\TradingBotSetupChecker.js
+  122:13  error  'tradingService' is not defined      no-undef
+  123:31  error  'tradingService' is not defined      no-undef
+  134:34  error  'tradingService' is not defined      no-undef
+  189:12  error  'tradingService' is not defined      no-undef
+  190:15  error  'tradingService' is not defined      no-undef
+  194:22  error  'tradingService' is not defined      no-undef
+  195:29  error  'tradingService' is not defined      no-undef
+  196:26  error  'tradingService' is not defined      no-undef
+  197:23  error  'tradingService' is not defined      no-undef
+  198:24  error  'tradingService' is not defined      no-undef
+  201:12  error  'tradingService' is not defined      no-undef
+  233:38  error  'SafeTradingWrapper' is not defined  no-undef
+  233:57  error  'tradingService' is not defined      no-undef
+  292:25  error  'portfolioManager' is not defined    no-undef
+  293:27  error  'portfolioManager' is not defined    no-undef
+  329:32  error  'tradingService' is not defined      no-undef
+
+f:\crypto-dashboard\src\utils\memoize.js
+  134:45  error  'areEqual' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\utils\secureFetch.js
+  66:12  error  'error' is defined but never used  no-unused-vars
+
+f:\crypto-dashboard\src\utils\testCoinbaseConnection.js
+  69:9  error  Parsing error: Unexpected keyword 'debugger'
+
+f:\crypto-dashboard\vite.config.js
+  62:30  error  'options' is defined but never used  no-unused-vars
+  63:37  error  'req' is defined but never used      no-unused-vars
+  63:42  error  'res' is defined but never used      no-unused-vars
+  66:50  error  'res' is defined but never used      no-unused-vars
+  69:50  error  'res' is defined but never used      no-unused-vars
+
+✖ 1174 problems (1115 errors, 59 warnings)
+

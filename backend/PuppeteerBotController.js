@@ -821,6 +821,35 @@ export class PuppeteerBotController {
         }
       }
 
+      // Inject Notification polyfill into recovered page context
+      await this.page.evaluate(() => {
+        if (!window.Notification) {
+          window.Notification = class {
+            constructor(title, options) {
+              this.title = title;
+              this.options = options;
+            }
+            static get permission() { return 'denied'; }
+            static requestPermission() { return Promise.resolve('denied'); }
+            close() {}
+          };
+        }
+
+        const originalError = window.onerror;
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+          if (msg && msg.includes('Notification')) {
+            return true;
+          }
+          return originalError ? originalError.call(this, msg, url, lineNo, columnNo, error) : false;
+        };
+
+        window.addEventListener('error', (e) => {
+          if (e.message && e.message.includes('Notification')) {
+            e.preventDefault();
+          }
+        });
+      });
+
       console.log('  ✅ Bot state recovered successfully! New page initialized.');
       this.isInitialized = true;
       this.connectionLost = false;
@@ -846,7 +875,6 @@ export class PuppeteerBotController {
         args: isWindows ? [
           // Speed Optimization (keep stealth plugin enabled)
           '--disable-background-timer-throttling',
-          '--disable-renderer-backgrounding',
           '--disable-default-apps',
           '--disable-sync',
           '--disable-breakpad',
@@ -855,6 +883,7 @@ export class PuppeteerBotController {
           '--disable-preconnect',
           '--no-service-autorun',
           '--metrics-recording-only',
+          '--enable-features=V8CodeCache',
           
           // Stability & Detection Avoidance
           '--disable-dev-shm-usage',
@@ -879,7 +908,6 @@ export class PuppeteerBotController {
         ] : [
           // Speed Optimization (keep stealth plugin enabled)
           '--disable-background-timer-throttling',
-          '--disable-renderer-backgrounding',
           '--disable-default-apps',
           '--disable-sync',
           '--disable-breakpad',
@@ -888,6 +916,7 @@ export class PuppeteerBotController {
           '--disable-preconnect',
           '--no-service-autorun',
           '--metrics-recording-only',
+          '--enable-features=V8CodeCache',
           
           // Linux/Mac Sandbox & Performance
           '--no-sandbox',
@@ -1003,6 +1032,30 @@ export class PuppeteerBotController {
         };
       });
 
+      // Polyfill Notification API (IQCent uses it, breaks in Puppeteer)
+      await this.page.evaluateOnNewDocument(() => {
+        if (!window.Notification) {
+          window.Notification = class {
+            constructor(title, options) {
+              this.title = title;
+              this.options = options;
+            }
+            static get permission() { return 'denied'; }
+            static requestPermission() { return Promise.resolve('denied'); }
+            close() {}
+          };
+        }
+      });
+
+      // Suppress Notification API errors globally
+      await this.page.evaluateOnNewDocument(() => {
+        window.addEventListener('error', (e) => {
+          if (e.message && e.message.includes('Notification')) {
+            e.preventDefault();
+          }
+        });
+      });
+
       // Prevent WebRTC IP leak
       await this.page.evaluateOnNewDocument(() => {
         const originalRTCPeerConnection = window.RTCPeerConnection;
@@ -1060,6 +1113,46 @@ export class PuppeteerBotController {
       }
 
       console.log('✅ Successfully loaded IQCent');
+
+      // Inject Notification polyfill into page context (after page loads)
+      await this.page.evaluate(() => {
+        if (!window.Notification) {
+          window.Notification = class {
+            constructor(title, options) {
+              this.title = title;
+              this.options = options;
+            }
+            static get permission() { return 'denied'; }
+            static requestPermission() { return Promise.resolve('denied'); }
+            close() {}
+          };
+        }
+
+        // Global error suppression for Notification errors
+        const originalError = window.onerror;
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+          if (msg && msg.includes('Notification')) {
+            return true;
+          }
+          return originalError ? originalError.call(this, msg, url, lineNo, columnNo, error) : false;
+        };
+
+        // Also suppress in event listeners
+        window.addEventListener('error', (e) => {
+          if (e.message && e.message.includes('Notification')) {
+            e.preventDefault();
+          }
+        });
+      });
+
+      // Suppress Notification errors from console output
+      this.page.on('console', msg => {
+        const text = msg.text();
+        if (text.includes('Notification is not defined')) {
+          return;
+        }
+      });
+
       this.isInitialized = true;
       this.connectionLost = false;
 
@@ -1123,6 +1216,8 @@ export class PuppeteerBotController {
     let balance = 0;
 
     try {
+      await this.ensureBrowserFocus();
+      
       // Map crypto symbol to IQCent trading pair
       iqcentSymbol = this.mapSymbol(symbol);
       
@@ -3451,6 +3546,35 @@ export class PuppeteerBotController {
    */
   sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async ensureBrowserFocus() {
+    if (!this.browser) return;
+    
+    try {
+      const browserProcess = this.browser.process();
+      if (browserProcess && browserProcess.pid) {
+        if (process.platform === 'win32') {
+          const { spawn } = await import('child_process');
+          spawn('PowerShell', [
+            '-Command',
+            `$hwnd = (Get-Process | Where-Object {$_.ProcessName -eq 'chrome'} | Select-Object -First 1).MainWindowHandle; if ($hwnd -ne 0) { [void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms'); [System.Windows.Forms.SendKeys]::SendWait('%'); }`
+          ], { detached: true, stdio: 'ignore' });
+        } else if (process.platform === 'darwin') {
+          const { exec } = await import('child_process');
+          exec(`osascript -e 'activate application "Google Chrome"'`, { stdio: 'ignore' });
+        }
+      }
+      
+      if (this.page && this.page.isClosed && !this.page.isClosed()) {
+        await this.page.evaluate(() => {
+          window.focus();
+          document.body.focus();
+        });
+      }
+    } catch (err) {
+      console.warn(`  ⚠️ Could not ensure browser focus: ${err.message}`);
+    }
   }
 
   /**

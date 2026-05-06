@@ -8,7 +8,7 @@ import VirtualizedCryptoList from './VirtualizedCryptoList';
 import { optimizedMarketDataService } from '../services/OptimizedMarketDataService';
 
 function CryptoMarket() {
-  const [selectedSymbol, setSelectedSymbol] = useState('BTCUSDT');
+  const [selectedSymbol, setSelectedSymbol] = useState('BTC-USDT');
   const [cryptoDetails, setCryptoDetails] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -37,7 +37,7 @@ function CryptoMarket() {
     
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'USDT',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }).format(value);

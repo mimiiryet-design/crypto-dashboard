@@ -33,13 +33,16 @@ function TradingViewWidget({ symbol = 'BTCUSDT', theme = 'dark' }) {
     script.async = true;
     script.type = 'text/javascript';
     
-    // Convert symbol format for TradingView (BTCUSDT -> BTCUSD for some exchanges)
+    // Convert symbol format for TradingView (BTC-USDT, BTCUSDT, etc.)
     let tradingViewSymbol = symbol;
-    if (symbol.endsWith('USDT')) {
-      // For Binance symbols, use the USDT pair directly
+    if (symbol.includes('-')) {
+      // Coinbase format (BTC-USDT)
+      tradingViewSymbol = `COINBASE:${symbol}`;
+    } else if (symbol.endsWith('USDT')) {
+      // Binance format (BTCUSDT)
       tradingViewSymbol = `BINANCE:${symbol}`;
     } else if (symbol.endsWith('USD')) {
-      tradingViewSymbol = symbol;
+      tradingViewSymbol = `COINBASE:${symbol}`;
     }
 
     const widgetConfig = {

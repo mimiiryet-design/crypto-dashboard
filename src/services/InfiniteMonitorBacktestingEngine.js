@@ -51,9 +51,8 @@ export class InfiniteMonitorBacktestingEngine {
       priceHistory: historicalData
     };
 
-    // Process each signal
     for (const signal of signals) {
-      const signalIndex = historicalData.findIndex(d => Math.abs(d.timestamp - signal.timestamp) < 60000); // 1-minute tolerance
+      const signalIndex = historicalData.findIndex(d => Math.abs(d.timestamp - signal.timestamp) < 5000);
 
       if (signalIndex === -1 || signalIndex + exitOffset >= historicalData.length) {
         continue;

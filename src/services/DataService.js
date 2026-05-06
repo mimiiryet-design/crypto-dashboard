@@ -346,7 +346,8 @@ class DataService {
       this.websockets.get(wsKey).close();
     }
 
-    const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${wsKey}@ticker`);
+    const streamName = `${wsKey}@ticker`;
+    const ws = new WebSocket(`ws://localhost:3001/ws/tunnel?stream=${encodeURIComponent(streamName)}`);
     
     ws.onopen = () => {
       console.log(`WebSocket connected for ${symbol}`);

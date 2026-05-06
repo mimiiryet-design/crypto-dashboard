@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import IQCentTradingPanel from './IQCentTradingPanel';
 import ScalpTradingPanel from './ScalpTradingPanel';
 import MLScalpTradingPanel from './MLScalpTradingPanel';
+import InfiniteCapabilitiesMonitor from './InfiniteCapabilitiesMonitor';
 // Commented out diagnostic test components that were causing CORS errors
 // import CoinbaseAuthTest from './CoinbaseAuthTest';
 // import CoinbaseDebugTest from './CoinbaseDebugTest';
@@ -67,7 +68,7 @@ function Dashboard() {
       {/* 🤖 ML-POWERED SCALP TRADING PANEL - Advanced ML signals */}
       {showMLScalpPanel && (
         <div className="mb-6">
-          <MLScalpTradingPanel symbol="BTCUSDT" isRunning={true} autoExecute={false} />
+          <MLScalpTradingPanel symbol="BTC-USDT" isRunning={true} autoExecute={false} />
         </div>
       )}
       

@@ -9,14 +9,16 @@ export class InfiniteMonitorRealTimeAlerts {
   constructor() {
     this.isEnabled = true;
     this.notificationPermission = 'denied';
-    // OPTIMIZED: Lowered from 0.75 to 0.50 for scalp trading alerts
-    this.confidenceThreshold = 0.50; // 50% confidence minimum (scalp-tuned, was 0.75)
+    this.confidenceThreshold = 0.50;
     this.directionAlerts = { BUY: true, SELL: true };
     this.soundAlerts = true;
     this.activeAlerts = new Map();
+    this.alertCleanupInterval = null;
+    this.maxAlertAge = 3600000;
 
     this.requestPermission();
     this.loadSettings();
+    this.startAutoCleanup();
     console.log('✅ [InfiniteMonitorRealTimeAlerts] Initialized');
   }
 
@@ -87,7 +89,7 @@ export class InfiniteMonitorRealTimeAlerts {
    * Send desktop notification
    */
   sendDesktopNotification(signal) {
-    if (this.notificationPermission !== 'granted') return;
+    if (this.notificationPermission !== 'granted' || !('Notification' in window)) return;
 
     const title = `🚨 ${signal.symbol} - ${signal.direction}`;
     const options = {
@@ -104,12 +106,10 @@ export class InfiniteMonitorRealTimeAlerts {
       notification.onclick = () => {
         window.focus();
         notification.close();
-        // Emit custom event so component can scroll to signal
         window.dispatchEvent(new CustomEvent('highlight-signal', { detail: { symbol: signal.symbol } }));
       };
 
-      // Auto-close after 10 seconds
-      setTimeout(() => notification.close(), 10000);
+      setTimeout(() => notification.close(), 8000);
     } catch (err) {
       console.warn('Failed to send notification:', err);
     }
@@ -276,14 +276,39 @@ export class InfiniteMonitorRealTimeAlerts {
   }
 
   /**
+   * Start automatic alert cleanup
+   */
+  startAutoCleanup() {
+    if (this.alertCleanupInterval) return;
+    this.alertCleanupInterval = setInterval(() => {
+      this.clearOldAlerts(this.maxAlertAge);
+    }, 300000);
+  }
+
+  /**
+   * Stop automatic alert cleanup
+   */
+  stopAutoCleanup() {
+    if (this.alertCleanupInterval) {
+      clearInterval(this.alertCleanupInterval);
+      this.alertCleanupInterval = null;
+    }
+  }
+
+  /**
    * Clear old alerts
    */
-  clearOldAlerts(maxAge = 3600000) { // 1 hour default
+  clearOldAlerts(maxAge = 3600000) {
     const now = Date.now();
+    let cleaned = 0;
     for (const [id, alert] of this.activeAlerts.entries()) {
       if (now - alert.timestamp > maxAge) {
         this.activeAlerts.delete(id);
+        cleaned++;
       }
+    }
+    if (cleaned > 0) {
+      console.log(`🧹 [Alerts] Cleaned ${cleaned} old alerts`);
     }
   }
 

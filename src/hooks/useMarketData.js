@@ -7,7 +7,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { marketDataService } from '../services/MarketDataService.js';
 import { useErrorHandler } from './useErrorHandler.js';
 
-export const useMarketData = (symbol = 'BTCUSDT') => {
+export const useMarketData = (symbol = 'BTC-USDT') => {
   const [marketData, setMarketData] = useState(null);
   const [connectionStatus, setConnectionStatus] = useState('disconnected');
   const [lastUpdate, setLastUpdate] = useState(new Date());

@@ -12,38 +12,55 @@ export const TRADING_PROFILES = {
     description: 'Ultra-fast trades (1-5 minutes)',
     timeframes: ['1m', '3m', '5m'],
     minConfirmationScore: 0.35,
-    cacheRefreshMs: 1000
+    cacheRefreshMs: 1000,
+    binaryMode: false,
+    binaryModeConfidenceThreshold: 0.80
   },
   FAST_SWING: {
     name: 'FastSwing',
     description: 'Short-term swing trades (5-30 minutes)',
     timeframes: ['5m', '15m', '30m'],
     minConfirmationScore: 0.40,
-    cacheRefreshMs: 2000
+    cacheRefreshMs: 2000,
+    binaryMode: false,
+    binaryModeConfidenceThreshold: 0.80
   },
   SWING: {
     name: 'Swing',
     description: 'Medium-term swing trades (15 min - 4 hours)',
     timeframes: ['15m', '1h', '4h'],
     minConfirmationScore: 0.45,
-    cacheRefreshMs: 5000
+    cacheRefreshMs: 5000,
+    binaryMode: false,
+    binaryModeConfidenceThreshold: 0.80
   },
   CUSTOM: {
     name: 'Custom',
     description: 'User-defined timeframes',
-    timeframes: ['1m', '5m', '15m'],
+    timeframes: ['1m', '3m', '5m'],
     minConfirmationScore: 0.40,
     cacheRefreshMs: 5000,
-    isCustom: true
+    isCustom: true,
+    binaryMode: false,
+    binaryModeConfidenceThreshold: 0.80
   }
 };
 
 export const DEFAULT_SETTINGS = {
   enabled: true,
-  minConfirmationScore: 0.40,
-  cacheRefreshMs: 5000,
-  selectedTimeframes: ['1m', '5m', '15m'],
-  profile: 'SCALP'
+  minConfirmationScore: 0.35,
+  cacheRefreshMs: 1000,
+  selectedTimeframes: ['1m', '3m', '5m'],
+  profile: 'SCALP',
+  binaryMode: false,
+  binaryModeConfidenceThreshold: 0.80,
+  adxSettings: {
+    enableEarlyADX: true,
+    earlyADXThreshold: 25,
+    adxUpperBound: 40,
+    adxRisingRequired: true,
+    fireTrendMode: 'once_per_cycle'
+  }
 };
 
 const AVAILABLE_TIMEFRAMES = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '8h', '12h', '1d'];
@@ -92,11 +109,13 @@ export function setSelectedProfile(profileKey) {
       profile: profileKey,
       selectedTimeframes: profile.timeframes,
       minConfirmationScore: profile.minConfirmationScore,
-      cacheRefreshMs: profile.cacheRefreshMs
+      cacheRefreshMs: profile.cacheRefreshMs,
+      binaryMode: currentSettings.binaryMode !== undefined ? currentSettings.binaryMode : DEFAULT_SETTINGS.binaryMode,
+      binaryModeConfidenceThreshold: currentSettings.binaryModeConfidenceThreshold !== undefined ? currentSettings.binaryModeConfidenceThreshold : DEFAULT_SETTINGS.binaryModeConfidenceThreshold
     };
     
     saveMultiTimeframeSettings(newSettings);
-    console.log(`✅ Profile switched to: ${profile.name} ${profile.timeframes.join(' → ')}`);
+    console.log(`✅ Profile switched to: ${profile.name} ${profile.timeframes.join(' → ')} (Binary Mode: ${newSettings.binaryMode})`);
   } catch (error) {
     console.error('[MultiTimeframeSettings] Failed to set profile:', error.message);
   }
@@ -127,7 +146,12 @@ export function getMultiTimeframeSettings() {
           parsed.cacheRefreshMs : 
           DEFAULT_SETTINGS.cacheRefreshMs,
         selectedTimeframes: selectedTimeframes.length > 0 ? selectedTimeframes : DEFAULT_SETTINGS.selectedTimeframes,
-        profile: parsed.profile || DEFAULT_SETTINGS.profile
+        profile: parsed.profile || DEFAULT_SETTINGS.profile,
+        binaryMode: typeof parsed.binaryMode === 'boolean' ? parsed.binaryMode : DEFAULT_SETTINGS.binaryMode,
+        binaryModeConfidenceThreshold: typeof parsed.binaryModeConfidenceThreshold === 'number' ? 
+          Math.max(0, Math.min(1, parsed.binaryModeConfidenceThreshold)) : 
+          DEFAULT_SETTINGS.binaryModeConfidenceThreshold,
+        adxSettings: parsed.adxSettings || DEFAULT_SETTINGS.adxSettings
       };
     }
   } catch (error) {
@@ -193,17 +217,122 @@ export function getAvailableTimeframes() {
 
 /**
  * Get all trading profiles
+ * For CUSTOM profile, returns the actual user-selected timeframes and binary mode settings
  */
 export function getAvailableProfiles() {
-  return Object.entries(TRADING_PROFILES).map(([key, profile]) => ({
-    key,
-    ...profile
-  }));
+  const settings = getMultiTimeframeSettings();
+  return Object.entries(TRADING_PROFILES).map(([key, profile]) => {
+    if (key === 'CUSTOM') {
+      return {
+        key,
+        ...profile,
+        timeframes: settings.selectedTimeframes,
+        binaryMode: settings.binaryMode,
+        binaryModeConfidenceThreshold: settings.binaryModeConfidenceThreshold
+      };
+    }
+    return {
+      key,
+      ...profile
+    };
+  });
 }
 
 /**
  * Get profile info by key
+ * For CUSTOM profile, returns the actual user-selected timeframes and binary mode settings
  */
 export function getProfileByKey(key) {
+  if (key === 'CUSTOM') {
+    const settings = getMultiTimeframeSettings();
+    return {
+      ...TRADING_PROFILES.CUSTOM,
+      timeframes: settings.selectedTimeframes,
+      binaryMode: settings.binaryMode,
+      binaryModeConfidenceThreshold: settings.binaryModeConfidenceThreshold
+    };
+  }
   return TRADING_PROFILES[key] || null;
+}
+
+/**
+ * Check if binary mode is enabled for current profile
+ */
+export function isBinaryModeEnabled() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  
+  try {
+    const settings = getMultiTimeframeSettings();
+    return settings.binaryMode === true;
+  } catch (error) {
+    console.warn('[MultiTimeframeSettings] Failed to check binary mode:', error.message);
+    return false;
+  }
+}
+
+/**
+ * Set binary mode for current profile
+ */
+export function setBinaryMode(enabled) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  
+  try {
+    const currentSettings = getMultiTimeframeSettings();
+    const profileKey = getSelectedProfile();
+    const profile = getProfileByKey(profileKey);
+    
+    const newSettings = {
+      ...currentSettings,
+      binaryMode: enabled
+    };
+    
+    saveMultiTimeframeSettings(newSettings);
+    console.log(`✅ Binary Mode ${enabled ? 'ENABLED' : 'DISABLED'} for profile: ${profile?.name}`);
+  } catch (error) {
+    console.error('[MultiTimeframeSettings] Failed to set binary mode:', error.message);
+  }
+}
+
+/**
+ * Get binary mode confidence threshold
+ */
+export function getBinaryModeConfidenceThreshold() {
+  const settings = getMultiTimeframeSettings();
+  return settings.binaryModeConfidenceThreshold || 0.80;
+}
+
+/**
+ * Get ADX settings
+ */
+export function getADXSettings() {
+  const settings = getMultiTimeframeSettings();
+  return settings.adxSettings || DEFAULT_SETTINGS.adxSettings;
+}
+
+/**
+ * Update ADX settings
+ */
+export function setADXSettings(adxSettings) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  try {
+    const currentSettings = getMultiTimeframeSettings();
+    const newSettings = {
+      ...currentSettings,
+      adxSettings: {
+        ...currentSettings.adxSettings,
+        ...adxSettings
+      }
+    };
+    saveMultiTimeframeSettings(newSettings);
+    console.log('✅ ADX settings updated:', adxSettings);
+  } catch (error) {
+    console.error('[MultiTimeframeSettings] Failed to set ADX settings:', error.message);
+  }
 }

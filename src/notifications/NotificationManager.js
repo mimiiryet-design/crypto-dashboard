@@ -40,19 +40,36 @@ export class NotificationManager {
       }
     };
     this.soundContext = null;
-    this.initializeAudio();
+    this.audioInitialized = false;
+    this.initializeAudioOnInteraction();
     this.requestNotificationPermission();
     this.loadSettings();
     this.loadNotifications();
   }
 
-  // Initialize Web Audio API for notification sounds
-  initializeAudio() {
-    try {
-      this.soundContext = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (error) {
-      console.warn('Web Audio API not supported:', error);
-    }
+  // Initialize Web Audio API after user interaction (required by browser autoplay policy)
+  initializeAudioOnInteraction() {
+    const initAudio = () => {
+      if (!this.audioInitialized) {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.soundContext = new AudioContext();
+            if (this.soundContext.state === 'suspended') {
+              this.soundContext.resume();
+            }
+            this.audioInitialized = true;
+          }
+        } catch (error) {
+          console.warn('Web Audio API not supported:', error);
+        }
+      }
+      document.removeEventListener('click', initAudio);
+      document.removeEventListener('touchstart', initAudio);
+    };
+
+    document.addEventListener('click', initAudio, { once: true });
+    document.addEventListener('touchstart', initAudio, { once: true });
   }
 
   // Request desktop notification permission
@@ -67,6 +84,10 @@ export class NotificationManager {
     if (!this.settings.soundEnabled || !this.soundContext) return;
 
     try {
+      if (this.soundContext.state === 'suspended') {
+        this.soundContext.resume();
+      }
+      
       const oscillator = this.soundContext.createOscillator();
       const gainNode = this.soundContext.createGain();
       

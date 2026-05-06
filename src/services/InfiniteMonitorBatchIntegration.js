@@ -38,6 +38,10 @@ export class InfiniteMonitorBatchIntegration {
     this.monitoringActive = false;
     this.monitoringInterval = null;
     this.signalCache = new Map();
+    this.lastSignalCache = new Map();
+    this.maxCacheSize = 500;
+    this.failureCount = 0;
+    this.maxRetries = 2;
     this.stats = {
       batchesProcessed: 0,
       signalsGenerated: 0,
@@ -85,12 +89,16 @@ export class InfiniteMonitorBatchIntegration {
       if (this.monitoredSymbols.has(symbol)) {
         this.monitoredSymbols.delete(symbol);
         this.signalCache.delete(symbol);
+        this.lastSignalCache.delete(symbol);
         removedCount++;
       }
     }
 
     if (removedCount > 0) {
       console.log(`🗑️ [Integration] Removed ${removedCount} symbols. Remaining: ${this.monitoredSymbols.size}`);
+      if (this.monitoredSymbols.size === 0) {
+        this.failureCount = 0;
+      }
     }
 
     return removedCount;
@@ -136,9 +144,9 @@ export class InfiniteMonitorBatchIntegration {
   }
 
   /**
-   * Process all monitored symbols in batch
+   * Process all monitored symbols in batch with retry logic
    */
-  async processMonitoredSymbols() {
+  async processMonitoredSymbols(retryCount = 0) {
     if (this.monitoredSymbols.size === 0) {
       return;
     }
@@ -156,16 +164,26 @@ export class InfiniteMonitorBatchIntegration {
       });
 
       await this.processBatchResults(results);
+      this.failureCount = 0;
 
       const processingTime = Date.now() - startTime;
       this.recordStats(processingTime, metrics);
     } catch (error) {
       console.error('❌ [Integration] Batch processing failed:', error);
+      
+      if (retryCount < this.maxRetries) {
+        this.failureCount++;
+        console.warn(`⚠️ [Integration] Retrying batch analysis (${retryCount + 1}/${this.maxRetries})...`);
+        await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1)));
+        await this.processMonitoredSymbols(retryCount + 1);
+      } else {
+        console.error(`❌ [Integration] Batch analysis failed after ${this.maxRetries} retries`);
+      }
     }
   }
 
   /**
-   * Process results from batch analysis
+   * Process results from batch analysis with deduplication and safety checks
    */
   async processBatchResults(results) {
     const signals = [];
@@ -176,25 +194,39 @@ export class InfiniteMonitorBatchIntegration {
         continue;
       }
 
-      if (analysis.signals) {
+      if (analysis.signals && typeof analysis.signals === 'object') {
+        const signals_arr = analysis.signals.signals;
+        if (!Array.isArray(signals_arr)) {
+          console.warn(`⚠️ [Integration] Invalid signals structure for ${symbol}`);
+          continue;
+        }
+
         const signal = {
-          symbol: analysis.symbol,
-          timestamp: analysis.timestamp,
-          direction: analysis.signals.direction,
-          confidence: analysis.signals.confidence,
-          strength: analysis.signals.strength,
-          signalCount: analysis.signals.signalCount,
-          price: analysis.signals.price,
-          sources: analysis.signals.signals.map(s => s.type),
+          symbol: analysis.symbol || symbol,
+          timestamp: analysis.timestamp || Date.now(),
+          direction: analysis.signals.direction || 'NEUTRAL',
+          confidence: analysis.signals.confidence ?? 0,
+          strength: analysis.signals.strength ?? 0,
+          signalCount: analysis.signals.signalCount ?? 0,
+          price: analysis.signals.price ?? 0,
+          sources: signals_arr.map(s => s?.type || 'unknown').filter(Boolean),
           rawSignal: analysis.signals
         };
 
+        const lastSignal = this.lastSignalCache.get(symbol);
+        if (lastSignal && lastSignal.timestamp === signal.timestamp && lastSignal.direction === signal.direction) {
+          console.log(`⚠️ [Integration] Duplicate signal detected for ${symbol}, skipping`);
+          continue;
+        }
+
         signals.push(signal);
         this.signalCache.set(symbol, signal);
+        this.lastSignalCache.set(symbol, { timestamp: signal.timestamp, direction: signal.direction });
+        this.maintainCacheSize();
 
         if (this.config.enableLogging) {
           const logId = this.signalLogger.logSignal(signal);
-          signal.logId = logId;
+          if (logId) signal.logId = logId;
         }
 
         if (this.config.enableAlerts && signal.confidence >= this.config.minConfidenceForAlert) {
@@ -214,6 +246,23 @@ export class InfiniteMonitorBatchIntegration {
     }
 
     return signals;
+  }
+
+  /**
+   * Maintain bounded cache size
+   */
+  maintainCacheSize() {
+    if (this.signalCache.size > this.maxCacheSize) {
+      const entriesToDelete = this.signalCache.size - this.maxCacheSize + 50;
+      let deleted = 0;
+      for (const [key] of this.signalCache.entries()) {
+        if (deleted >= entriesToDelete) break;
+        this.signalCache.delete(key);
+        this.lastSignalCache.delete(key);
+        deleted++;
+      }
+      console.log(`🧹 [Integration] Cleared ${deleted} cached signals, cache size: ${this.signalCache.size}`);
+    }
   }
 
   /**
@@ -333,6 +382,7 @@ export class InfiniteMonitorBatchIntegration {
     this.stop();
     this.batchAnalyzer.clearCache();
     this.signalCache.clear();
+    this.lastSignalCache.clear();
     this.monitoredSymbols.clear();
     console.log('🛑 [Integration] Shutdown complete');
   }

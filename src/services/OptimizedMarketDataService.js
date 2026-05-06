@@ -12,6 +12,7 @@ import {
 } from '../utils/DataUtils.js';
 import { secureFetch, secureApiRequest } from '../utils/secureFetch.js';
 import { apiConfig } from '../utils/ApiConfig.js';
+import { OKXWebSocketService } from './OKXWebSocketService.js';
 import axios from 'axios';
 
 export class OptimizedMarketDataService {
@@ -23,51 +24,113 @@ export class OptimizedMarketDataService {
     this.maxReconnectAttempts = 5;
     this.reconnectDelay = 1000;
     this.cacheCleanupInterval = null;
+    this.backendWs = null;
     
     // Performance optimizations
     this.requestQueue = new Map();
     this.rateLimiter = new Map();
     this.cacheExpiry = 5000; // 5 seconds cache
     this.historicalDataCache = new Map();
+    this.requestDebounceTimers = new Map(); // Debounce timers for request coalescing
+    this.debounceWindow = 50; // 50ms window to coalesce multiple requests
     
     // Symbol mapping for common names
     this.symbolMap = {
-      'bitcoin': 'BTCUSDT',
-      'ethereum': 'ETHUSDT',
-      'dogecoin': 'DOGEUSDT',
-      'doge': 'DOGEUSDT',
-      'shiba': 'SHIBUSDT',
-      'cardano': 'ADAUSDT',
-      'solana': 'SOLUSDT',
-      'ripple': 'XRPUSDT',
-      'binance': 'BNBUSDT',
-      'polygon': 'MATICUSDT',
-      'avalanche': 'AVAXUSDT',
-      'chainlink': 'LINKUSDT'
+      'bitcoin': 'BTC-USDT',
+      'ethereum': 'ETH-USDT',
+      'dogecoin': 'DOGE-USDT',
+      'doge': 'DOGE-USDT',
+      'shiba': 'SHIB-USDT',
+      'cardano': 'ADA-USDT',
+      'solana': 'SOL-USDT',
+      'ripple': 'XRP-USDT',
+      'binance': 'BNB-USDT',
+      'polygon': 'MATIC-USDT',
+      'avalanche': 'AVAX-USDT',
+      'chainlink': 'LINK-USDT'
     };
     
     // Multiple data sources for redundancy
     this.dataSources = [
       {
+        name: 'Coinbase',
+        wsUrl: 'wss://ws-feed.exchange.coinbase.com',
+        restUrl: 'https://api.exchange.coinbase.com',
+        priority: 1,
+        symbolFormat: 'USDT_HYPHEN' // BTC-USDT
+      },
+      {
         name: 'Binance',
         wsUrl: 'wss://stream.binance.com:9443/ws',
         restUrl: 'https://api.binance.com/api/v3',
-        priority: 1
+        priority: 2,
+        symbolFormat: 'USDT' // BTCUSDT
       },
       {
-        name: 'Binance US',
-        wsUrl: 'wss://stream.binance.us:9443/ws',
-        restUrl: 'https://api.binance.us/api/v3',
-        priority: 2
+        name: 'OKX',
+        wsUrl: 'wss://ws.okx.com:8443/ws/v5/public',
+        restUrl: 'https://www.okx.com/api/v5',
+        priority: 3,
+        symbolFormat: 'USDT_HYPHEN' // BTC-USDT (fallback)
       }
     ];
     
     this.currentDataSource = this.dataSources[0];
+    this.preferredExchange = 'coinbase'; // Default exchange
+    this.okxWsService = null;
+    this.okxApiKey = null;
+    this.okxApiSecret = null;
+    this.okxPassphrase = null;
   }
 
   // Normalize symbol names (now using unified utility)
   normalizeSymbol(symbol) {
     return normalizeSymbol(symbol, this.symbolMap);
+  }
+
+  // Set preferred exchange
+  setPreferredExchange(exchangeName, okxCredentials = null) {
+    const exchange = this.dataSources.find(ds => ds.name.toLowerCase() === exchangeName.toLowerCase());
+    if (exchange) {
+      this.preferredExchange = exchangeName.toLowerCase();
+      this.currentDataSource = exchange;
+      console.log(`✅ [OptimizedMarketDataService] Preferred exchange set to: ${exchangeName}`);
+
+      // Initialize OKX if needed
+      if (exchangeName.toLowerCase() === 'okx' && okxCredentials) {
+        this.initializeOKXWebSocket(okxCredentials.apiKey, okxCredentials.apiSecret, okxCredentials.passphrase);
+      }
+      return true;
+    }
+    console.warn(`❌ [OptimizedMarketDataService] Unknown exchange: ${exchangeName}`);
+    return false;
+  }
+
+  // Initialize OKX WebSocket service
+  initializeOKXWebSocket(apiKey, apiSecret, passphrase) {
+    this.okxApiKey = apiKey;
+    this.okxApiSecret = apiSecret;
+    this.okxPassphrase = passphrase;
+    this.okxWsService = new OKXWebSocketService(apiKey, apiSecret, passphrase);
+    console.log('✅ [OptimizedMarketDataService] OKX WebSocket service initialized');
+  }
+
+  // Convert Binance symbol to OKX symbol format
+  convertToOKXSymbol(binanceSymbol) {
+    if (!binanceSymbol) return binanceSymbol;
+    if (binanceSymbol.includes('-')) return binanceSymbol;
+    return binanceSymbol.replace('USDT', '-USDT').replace('USDC', '-USDC').replace('BUSD', '-BUSD');
+  }
+
+  convertFromOKXSymbol(okxSymbol) {
+    if (!okxSymbol) return okxSymbol;
+    if (!okxSymbol.includes('-')) return okxSymbol;
+    return okxSymbol.replace('-USDT', 'USDT').replace('-USDC', 'USDC').replace('-BUSD', 'BUSD');
+  }
+
+  // Get OKX WebSocket service
+  getOKXWebSocketService() {
+    return this.okxWsService;
   }
 
   // Check rate limiting
@@ -140,53 +203,115 @@ export class OptimizedMarketDataService {
 
   // Optimized WebSocket connection with fallback
   connectWebSocket(symbol) {
-    const wsUrl = `${this.currentDataSource.wsUrl}/${symbol.toLowerCase()}@ticker`;
-    const ws = new WebSocket(wsUrl);
-    
-    const connectionTimeout = setTimeout(() => {
-      console.log(`⏰ WebSocket timeout for ${symbol}, trying fallback...`);
-      ws.close();
-      this.tryFallbackDataSource(symbol);
-    }, 5000); // 5 second timeout
-    
-    ws.onopen = () => {
-      clearTimeout(connectionTimeout);
-      console.log(`✅ Connected to ${symbol} WebSocket (${this.currentDataSource.name})`);
-      this.reconnectAttempts = 0;
-    };
-    
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        const marketData = this.transformBinanceData(data);
-        
-        // Cache the data
-        this.setCachedData(`current_${symbol}`, marketData);
-        
-        // Notify all subscribers
-        const subscribers = this.subscribers.get(symbol);
-        if (subscribers) {
-          subscribers.forEach(callback => callback(marketData));
+    // Use OKX WebSocket service if OKX is the preferred exchange AND service is initialized
+    if (this.preferredExchange === 'okx' && this.okxWsService) {
+      const okxSymbol = this.convertToOKXSymbol(symbol);
+      const connectionTimeout = setTimeout(() => {
+        console.log(`⏰ WebSocket timeout for ${symbol}, trying fallback...`);
+        this.tryFallbackDataSource(symbol);
+      }, 5000);
+
+      const handlers = {
+        onMessage: (data) => {
+          try {
+            clearTimeout(connectionTimeout);
+            // Transform OKX ticker data to unified format
+            if (Array.isArray(data)) {
+              data = data[0];
+            }
+            const marketData = this.transformOKXData(data);
+            
+            // Cache the data
+            this.setCachedData(`current_${symbol}`, marketData);
+            
+            // Notify all subscribers
+            const subscribers = this.subscribers.get(symbol);
+            if (subscribers) {
+              subscribers.forEach(callback => callback(marketData));
+            }
+          } catch (error) {
+            console.error('Error parsing OKX WebSocket data:', error);
+          }
+        },
+        onError: (error) => {
+          clearTimeout(connectionTimeout);
+          console.error(`❌ ${symbol} OKX WebSocket error:`, error);
+          this.tryFallbackDataSource(symbol);
+        },
+        onClose: () => {
+          clearTimeout(connectionTimeout);
+          console.log(`❌ ${symbol} OKX WebSocket closed`);
+          this.wsConnections.delete(symbol);
+          this.handleReconnect(symbol);
         }
-      } catch (error) {
-        console.error('Error parsing WebSocket data:', error);
+      };
+
+      this.okxWsService.subscribeToTickerStream(okxSymbol, handlers);
+      this.wsConnections.set(symbol, { type: 'okx', symbol: okxSymbol });
+    } else {
+      // Use backend proxy for Binance WebSocket (routes through Node proxy to bypass browser restrictions)
+      const backendWsUrl = `ws://${window.location.hostname}:3001`;
+      
+      let ws;
+      
+      if (!this.backendWs || this.backendWs.readyState !== WebSocket.OPEN) {
+        console.log(`🔌 [OptimizedMarketDataService] Connecting to backend proxy at ${backendWsUrl}`);
+        ws = new WebSocket(backendWsUrl);
+        this.backendWs = ws;
+        
+        ws.onopen = () => {
+          console.log(`✅ [OptimizedMarketDataService] Connected to backend proxy`);
+          ws.send(JSON.stringify({
+            type: this.preferredExchange === 'coinbase' ? 'coinbase-subscribe' : 'binance-subscribe',
+            symbol: symbol
+          }));
+        };
+        
+        ws.onmessage = (event) => {
+          try {
+            const message = JSON.parse(event.data);
+            
+            if ((message.type === 'binance-data' || message.type === 'coinbase-data') && message.symbol === symbol) {
+              const data = message.data;
+              const marketData = message.type === 'coinbase-data'
+                ? this.transformCoinbaseData(data, symbol)
+                : this.transformBinanceData(data);
+              
+              this.setCachedData(`current_${symbol}`, marketData);
+              
+              const subscribers = this.subscribers.get(symbol);
+              if (subscribers) {
+                subscribers.forEach(callback => callback(marketData));
+              }
+            } else if (message.type === 'error') {
+              console.error(`❌ Backend proxy error for ${symbol}:`, message.error);
+            }
+          } catch (error) {
+            console.error('Error parsing backend proxy data:', error);
+          }
+        };
+        
+        ws.onclose = () => {
+          console.log(`❌ Backend proxy connection closed`);
+          this.backendWs = null;
+          this.wsConnections.delete(symbol);
+          this.handleReconnect(symbol);
+        };
+        
+        ws.onerror = (error) => {
+          console.error(`❌ Backend proxy connection error:`, error);
+          this.backendWs = null;
+        };
+      } else {
+        ws = this.backendWs;
+        ws.send(JSON.stringify({
+          type: this.preferredExchange === 'coinbase' ? 'coinbase-subscribe' : 'binance-subscribe',
+          symbol: symbol
+        }));
       }
-    };
-    
-    ws.onclose = () => {
-      clearTimeout(connectionTimeout);
-      console.log(`❌ ${symbol} WebSocket closed`);
-      this.wsConnections.delete(symbol);
-      this.handleReconnect(symbol);
-    };
-    
-    ws.onerror = (error) => {
-      clearTimeout(connectionTimeout);
-      console.error(`❌ ${symbol} WebSocket error:`, error);
-      this.tryFallbackDataSource(symbol);
-    };
-    
-    this.wsConnections.set(symbol, ws);
+      
+      this.wsConnections.set(symbol, { type: 'backend-proxy', symbol: symbol });
+    }
   }
 
   // Try fallback data source
@@ -213,35 +338,54 @@ export class OptimizedMarketDataService {
     }
     
     // Check if request is already in progress
-    if (this.requestQueue.has(`current_${normalizedSymbol}`)) {
-      return this.requestQueue.get(`current_${normalizedSymbol}`);
+    const queueKey = `current_${normalizedSymbol}`;
+    if (this.requestQueue.has(queueKey)) {
+      return this.requestQueue.get(queueKey);
     }
     
-    const requestPromise = this.fetchCurrentDataWithFallback(normalizedSymbol);
-    this.requestQueue.set(`current_${normalizedSymbol}`, requestPromise);
-    
-    try {
-      const data = await requestPromise;
-      this.setCachedData(`current_${normalizedSymbol}`, data);
-      return data;
-    } catch (error) {
-      console.error(`Error fetching current data for ${normalizedSymbol}:`, error);
-      return null;
-    } finally {
-      this.requestQueue.delete(`current_${normalizedSymbol}`);
-    }
+    // Use debouncing to coalesce multiple requests within 50ms window
+    return new Promise((resolve) => {
+      const debounceKey = `debounce_${queueKey}`;
+      
+      if (this.requestDebounceTimers.has(debounceKey)) {
+        this.requestDebounceTimers.get(debounceKey).pendingResolves.push(resolve);
+        return;
+      }
+      
+      const debounceState = {
+        pendingResolves: [resolve],
+        timerId: setTimeout(async () => {
+          this.requestDebounceTimers.delete(debounceKey);
+          
+          const requestPromise = this.fetchCurrentDataWithFallback(normalizedSymbol);
+          this.requestQueue.set(queueKey, requestPromise);
+          
+          try {
+            const data = await requestPromise;
+            this.setCachedData(queueKey, data);
+            debounceState.pendingResolves.forEach(res => res(data));
+          } catch (error) {
+            debounceState.pendingResolves.forEach(res => res(null));
+          } finally {
+            this.requestQueue.delete(queueKey);
+          }
+        }, this.debounceWindow)
+      };
+      
+      this.requestDebounceTimers.set(debounceKey, debounceState);
+    });
   }
 
   // Fetch with multiple data source fallback
   async fetchCurrentDataWithFallback(symbol) {
     // 🌐 Try backend proxy first to avoid CORS issues
     try {
-      const backendUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
       console.log(`📡 [OptimizedMarketDataService] Fetching current data for ${symbol} via backend proxy`);
       
       const response = await axios.post(`${backendUrl}/api/market-data/ticker`, {
         symbol: symbol,
-        exchange: 'binance'
+        exchange: this.preferredExchange || 'coinbase'
       }, {
         timeout: 5000
       });
@@ -262,27 +406,30 @@ export class OptimizedMarketDataService {
       console.warn(`⚠️ Backend proxy failed for ${symbol}:`, backendError.message);
     }
 
-    // Fallback to direct API if backend is down
-    for (const source of this.dataSources) {
-      try {
-        const response = await axios.get(`${source.restUrl}/ticker/24hr`, {
-          params: { symbol },
-          timeout: 3000 // 3 second timeout
-        });
+    // Fallback to backend routing (handles all exchanges)
+    try {
+      console.log(`📡 [OptimizedMarketDataService] Fetching ${symbol} from ${this.preferredExchange} via backend routing`);
+      
+      const response = await axios.post(`/api/market-data/ohlc`, {
+        symbol: symbol,
+        interval: 1,
+        exchange: this.preferredExchange
+      }, {
+        timeout: 5000
+      });
 
-        return this.transformBinanceData({
-          s: response.data.symbol,
-          c: response.data.lastPrice,
-          P: response.data.priceChangePercent,
-          p: response.data.priceChange,
-          v: response.data.volume,
-          h: response.data.highPrice,
-          l: response.data.lowPrice
-        });
-      } catch (error) {
-        console.warn(`Failed to fetch from ${source.name}:`, error.message);
-        continue;
+      if (response.data.success && response.data.data && response.data.data.length > 0) {
+        const candle = response.data.data[response.data.data.length - 1];
+        return {
+          symbol,
+          price: parseFloat(candle.close),
+          change24h: 0,
+          volume: candle.volume,
+          timestamp: Date.now()
+        };
       }
+    } catch (error) {
+      console.warn(`⚠️ Backend routing failed for ${symbol}:`, error.message);
     }
     throw new Error('All data sources failed');
   }
@@ -314,13 +461,13 @@ export class OptimizedMarketDataService {
         intervalMinutes = parseInt(interval) * 1440;
       }
       
-      // 🌐 Route through backend to avoid CORS issues
+      // 🌐 Route through backend to avoid CORS issues (via Vite proxy)
       console.log(`📡 [OptimizedMarketDataService] Fetching ${normalizedSymbol} via backend proxy`);
       
-      const response = await axios.post('http://localhost:3001/api/market-data/ohlc', {
+      const response = await axios.post('/api/market-data/ohlc', {
         symbol: normalizedSymbol,
         interval: intervalMinutes,
-        exchange: 'binance',
+        exchange: this.preferredExchange || 'coinbase',
         limit: limit
       }, {
         timeout: 10000
@@ -403,6 +550,40 @@ export class OptimizedMarketDataService {
     };
   }
 
+  // Transform Coinbase data to unified format
+  transformCoinbaseData(data, symbol) {
+    return {
+      symbol: symbol,
+      price: parseFloat(data.price),
+      change24h: 0, // Not provided by ticker API easily
+      changeAmount: 0,
+      volume: parseFloat(data.volume),
+      high24h: parseFloat(data.price),
+      low24h: parseFloat(data.price),
+      bid: parseFloat(data.bid),
+      ask: parseFloat(data.ask),
+      timestamp: Date.now(),
+      lastUpdate: new Date()
+    };
+  }
+
+  // Transform OKX data to unified format
+  transformOKXData(data) {
+    // OKX response format example: { instId: "BTC-USDT", last: "50000", vol24h: "1000000", ... }
+    const binanceSymbol = this.convertFromOKXSymbol(data.instId);
+    return {
+      symbol: binanceSymbol,
+      price: parseFloat(data.last),
+      change24h: parseFloat(data.ohlk24hChangePercent) * 100, // OKX returns decimal, Binance returns percentage
+      changeAmount: parseFloat(data.last) - parseFloat(data.open24h),
+      volume: parseFloat(data.vol24h || 0),
+      high24h: parseFloat(data.high24h),
+      low24h: parseFloat(data.low24h),
+      timestamp: Date.now(),
+      lastUpdate: new Date()
+    };
+  }
+
   // Batch symbol requests for better performance
   async getBatchData(symbols) {
     const normalizedSymbols = symbols.map(s => this.normalizeSymbol(s));
@@ -423,7 +604,7 @@ export class OptimizedMarketDataService {
     if (uncachedSymbols.length > 0) {
       try {
         // 🌐 Route through backend proxy to avoid CORS issues
-        const backendUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+        const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
         console.log(`📡 [OptimizedMarketDataService] Fetching batch data via backend proxy for ${uncachedSymbols.length} symbols`);
         
         // For batch, we'll fetch each symbol individually via backend
@@ -432,7 +613,7 @@ export class OptimizedMarketDataService {
           try {
             const response = await axios.post(`${backendUrl}/api/market-data/ticker`, {
               symbol: symbol,
-              exchange: 'binance'
+              exchange: this.preferredExchange || 'binance'
             }, {
               timeout: 3000
             });
@@ -457,34 +638,6 @@ export class OptimizedMarketDataService {
         }
       } catch (error) {
         console.error('❌ Error fetching batch data:', error);
-        
-        // Fallback to direct API
-        try {
-          console.log('🔄 Attempting direct Binance API fallback for batch data...');
-          const response = await axios.get(apiConfig.getBinanceUrl('/api/v3/ticker/24hr'), {
-            timeout: 5000
-          });
-          
-          const allTickers = response.data;
-          for (const symbol of uncachedSymbols) {
-            const ticker = allTickers.find(t => t.symbol === symbol);
-            if (ticker) {
-              const data = this.transformBinanceData({
-                s: ticker.symbol,
-                c: ticker.lastPrice,
-                P: ticker.priceChangePercent,
-                p: ticker.priceChange,
-                v: ticker.volume,
-                h: ticker.highPrice,
-                l: ticker.lowPrice
-              });
-              results.set(symbol, data);
-              this.setCachedData(`current_${symbol}`, data);
-            }
-          }
-        } catch (fallbackError) {
-          console.error('❌ Fallback to direct API also failed:', fallbackError.message);
-        }
       }
     }
     
@@ -535,7 +688,7 @@ export class OptimizedMarketDataService {
     
     try {
       // 🌐 Route through backend proxy to avoid CORS issues
-      const backendUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
       console.log('📡 [OptimizedMarketDataService] Fetching all crypto data via backend proxy');
       
       // Note: Backend doesn't have a bulk endpoint, so we'll use the popular symbols approach
@@ -547,7 +700,7 @@ export class OptimizedMarketDataService {
         try {
           const response = await axios.post(`${backendUrl}/api/market-data/ticker`, {
             symbol: symbol,
-            exchange: 'binance'
+            exchange: this.preferredExchange || 'binance'
           }, {
             timeout: 3000
           });
@@ -561,13 +714,6 @@ export class OptimizedMarketDataService {
       }
       
       const data = allTickers;
-      
-      // Fallback: if backend proxy fails, try direct API
-      if (data.length === 0) {
-        console.log('🔄 Backend proxy returned no data, trying direct Binance API...');
-        const response = await fetch(apiConfig.getBinanceUrl('/api/v3/ticker/24hr'));
-        data.push(...await response.json());
-      }
       
       // Filter for USDT pairs and transform data
       const cryptoList = data
@@ -683,28 +829,44 @@ export class OptimizedMarketDataService {
 
   // Disconnect WebSocket
   disconnectWebSocket(symbol) {
-    const ws = this.wsConnections.get(symbol);
-    if (ws) {
-      ws.close();
+    const wsConnection = this.wsConnections.get(symbol);
+    if (wsConnection) {
+      if (wsConnection.type === 'okx' && this.okxWsService) {
+        const okxSymbol = wsConnection.symbol;
+        this.okxWsService.unsubscribe(`${okxSymbol}_tickers`);
+      } else if (wsConnection.type === 'backend-proxy' && this.backendWs) {
+        this.backendWs.send(JSON.stringify({
+          type: 'binance-unsubscribe',
+          symbol: wsConnection.symbol
+        }));
+      } else if (wsConnection.close) {
+        wsConnection.close();
+      }
       this.wsConnections.delete(symbol);
     }
   }
 
   // Cleanup all connections and start cache cleanup interval
   cleanup() {
-    this.wsConnections.forEach((ws, symbol) => {
-      ws.close();
+    this.wsConnections.forEach((wsConnection, symbol) => {
+      if (wsConnection.close && typeof wsConnection.close === 'function') {
+        wsConnection.close();
+      }
     });
     this.wsConnections.clear();
+    
+    if (this.backendWs && this.backendWs.readyState === WebSocket.OPEN) {
+      this.backendWs.close();
+    }
+    this.backendWs = null;
+    
     this.subscribers.clear();
     
-    // Clear existing cache cleanup interval to prevent memory leaks
     if (this.cacheCleanupInterval) {
       clearInterval(this.cacheCleanupInterval);
     }
     
-    // Start cache cleanup interval
-    this.cacheCleanupInterval = setInterval(() => this.cleanupCache(), 60000); // Every minute
+    this.cacheCleanupInterval = setInterval(() => this.cleanupCache(), 60000);
   }
 
   // Completely destroy the service and clean up all resources
@@ -721,6 +883,12 @@ export class OptimizedMarketDataService {
     this.historicalDataCache.clear();
     this.requestQueue.clear();
     this.rateLimiter.clear();
+    
+    // Clear all debounce timers
+    this.requestDebounceTimers.forEach(state => {
+      clearTimeout(state.timerId);
+    });
+    this.requestDebounceTimers.clear();
     
     // Clear the cache cleanup interval
     if (this.cacheCleanupInterval) {

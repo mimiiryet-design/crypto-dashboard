@@ -332,8 +332,8 @@ export default function IQCentTradingPanel() {
       symbol: selectedCurrency,
       direction: direction.toLowerCase(),
       confidence: 0.9,
-      durationSeconds: 300,
-      expiresAt: new Date(Date.now() + 5 * 60000).toISOString(),
+      durationSeconds: 10,
+      expiresAt: new Date(Date.now() + 10000).toISOString(),
       accountType: 'demo',
       timestamp: new Date().toISOString(),
       source: 'manual_portal',
@@ -361,8 +361,8 @@ export default function IQCentTradingPanel() {
       symbol: signal.symbol || selectedCurrency,
       direction: direction.toLowerCase(),
       confidence: signal.confidence || 0.85,
-      durationSeconds: signal.durationSeconds || 300,
-      expiresAt: new Date(Date.now() + 5 * 60000).toISOString(),
+      durationSeconds: signal.durationSeconds || 10,
+      expiresAt: new Date(Date.now() + 10000).toISOString(),
       accountType: 'demo',
       timestamp: new Date().toISOString(),
       source: 'manual_signal_trade',
@@ -787,7 +787,7 @@ export default function IQCentTradingPanel() {
           }}>
             {signalHistory && signalHistory.length > 0 ? (
               signalHistory.slice(0, 20).map((signal, idx) => {
-                const expiresAt = signal.expiresAt ? new Date(signal.expiresAt).getTime() : (signal.timestamp ? new Date(signal.timestamp).getTime() + 5 * 60000 : now + 5 * 60000);
+                const expiresAt = signal.expiresAt ? new Date(signal.expiresAt).getTime() : (signal.timestamp ? new Date(signal.timestamp).getTime() + 10000 : now + 10000);
                 const remainingMs = Math.max(0, expiresAt - now);
                 const isExpired = remainingMs <= 0;
                 const isExpiringSoon = remainingMs <= 60000; // Less than 1 minute

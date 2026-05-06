@@ -8,7 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { marketConditionAnalyzer } from '../services/MarketConditionAnalyzer';
 import { NotificationManager } from '../notifications/NotificationManager';
 import { CardContainer, HeaderStyle, StatCardStyle } from '../styles/monitorStyles';
-import { getSelectedProfile, getProfileByKey } from '../services/MultiTimeframeSettingsProvider';
+import { getSelectedProfile, getProfileByKey, TRADING_PROFILES } from '../services/MultiTimeframeSettingsProvider';
 
 export function NotificationsPanel({ selectedSymbols = [] }) {
   const [notifications, setNotifications] = useState([]);
@@ -32,6 +32,14 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
       return stored ? JSON.parse(stored) : { FAVORABLE: true, NEUTRAL: false, UNFAVORABLE: false };
     } catch {
       return { FAVORABLE: true, NEUTRAL: false, UNFAVORABLE: false };
+    }
+  });
+  const [useSelectedProfile, setUseSelectedProfile] = useState(() => {
+    try {
+      const stored = localStorage.getItem('notifications-use-selected-profile');
+      return stored !== null ? JSON.parse(stored) : false;
+    } catch {
+      return false;
     }
   });
   const [showSettings, setShowSettings] = useState(false);
@@ -66,11 +74,20 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
       }
 
       try {
-        const registration = await navigator.serviceWorker.ready;
-        const controller = navigator.serviceWorker.controller;
+        await navigator.serviceWorker.ready;
+        
+        let controller = navigator.serviceWorker.controller;
+        let retries = 0;
+        const maxRetries = 5;
+
+        while (!controller && retries < maxRetries) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+          controller = navigator.serviceWorker.controller;
+          retries++;
+        }
 
         if (!controller) {
-          console.warn('[NotificationsPanel] No active service worker controller');
+          console.warn('[NotificationsPanel] No active service worker controller after retries');
           return;
         }
 
@@ -98,7 +115,7 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
               checkInterval: 10000
             }
           }, [channel.port2]);
-        } else {
+        } else if (controller) {
           controller.postMessage({
             type: 'STOP_BACKGROUND_MONITORING'
           });
@@ -130,6 +147,22 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
         const handleConditionChange = (condition) => {
           if (!allowedConditions[condition.tradingCondition]) return;
 
+          let profileToShow = condition.suggestedProfile;
+          let isUsingSelected = false;
+
+          if (useSelectedProfile && condition.tradingCondition !== 'UNFAVORABLE') {
+            const selectedProfileKey = getSelectedProfile();
+            const selectedProfileData = TRADING_PROFILES[selectedProfileKey];
+            if (selectedProfileData) {
+              profileToShow = {
+                name: selectedProfileData.name,
+                timeframes: selectedProfileData.timeframes,
+                description: selectedProfileData.description
+              };
+              isUsingSelected = true;
+            }
+          }
+
           const notification = {
             id: `${symbol}-${Date.now()}`,
             symbol: symbol,
@@ -137,7 +170,8 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
             type: condition.changed ? 'CONDITION_CHANGE' : 'UPDATE',
             tradingCondition: condition.tradingCondition,
             riskLevel: condition.riskLevel,
-            suggestedProfile: condition.suggestedProfile,
+            suggestedProfile: profileToShow,
+            isUsingSelectedProfile: isUsingSelected,
             reason: condition.reason,
             metrics: condition.metrics,
             previousCondition: condition.previousCondition
@@ -185,7 +219,7 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
       handlerCache.clear();
       setIsMonitoring(false);
     };
-  }, [selectedSymbols, maxNotifications, handlerCache, notificationManager, monitoringEnabled, allowedConditions]);
+  }, [selectedSymbols, maxNotifications, handlerCache, notificationManager, monitoringEnabled, allowedConditions, useSelectedProfile]);
 
   const clearNotifications = () => {
     setNotifications([]);
@@ -251,6 +285,16 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
       localStorage.setItem('notifications-allowed-conditions', JSON.stringify(updated));
     } catch (err) {
       console.warn('Failed to save condition preferences:', err);
+    }
+  };
+
+  const toggleUseSelectedProfile = () => {
+    const newValue = !useSelectedProfile;
+    setUseSelectedProfile(newValue);
+    try {
+      localStorage.setItem('notifications-use-selected-profile', JSON.stringify(newValue));
+    } catch (err) {
+      console.warn('Failed to save profile preference:', err);
     }
   };
 
@@ -412,10 +456,10 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
             padding: '12px',
             borderLeft: '3px solid #38bdf8'
           }}>
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#cbd5e1', marginBottom: '10px' }}>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: '#cbd5e1', marginBottom: '12px' }}>
               📊 Trade in these market conditions:
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '10px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '10px', marginBottom: '16px' }}>
               {['FAVORABLE', 'NEUTRAL', 'UNFAVORABLE'].map(condition => (
                 <label
                   key={condition}
@@ -447,8 +491,35 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
                 </label>
               ))}
             </div>
-            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '10px', fontStyle: 'italic' }}>
-              💡 Tip: Select "FAVORABLE" for safe trades, "NEUTRAL" for uncertain conditions, or "UNFAVORABLE" for more signals.
+
+            <div style={{ 
+              backgroundColor: '#1e293b', 
+              borderRadius: '4px', 
+              padding: '10px', 
+              border: useSelectedProfile ? '2px solid #38bdf8' : '1px solid #334155',
+              marginBottom: '10px'
+            }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={useSelectedProfile}
+                  onChange={toggleUseSelectedProfile}
+                  style={{ cursor: 'pointer', width: '16px', height: '16px' }}
+                />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: '#38bdf8' }}>
+                    🎯 Use Selected Profile
+                  </div>
+                  <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '2px' }}>
+                    {useSelectedProfile ? `Use ${getProfileByKey(getSelectedProfile())?.name || 'selected'} for all symbols` : 'Use AI-suggested profiles per symbol'}
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <div style={{ fontSize: '11px', color: '#64748b', fontStyle: 'italic' }}>
+              💡 <strong>Conditions:</strong> Select "FAVORABLE" for safe trades, "NEUTRAL" for uncertain, or "UNFAVORABLE" for more signals. <br/>
+              💡 <strong>Profile:</strong> Enable to use your selected trading profile for all symbols, or disable for AI-suggested profiles per market condition.
             </div>
           </div>
         )}
@@ -546,17 +617,17 @@ export function NotificationsPanel({ selectedSymbols = [] }) {
                   </div>
                 )}
 
-                {/* Suggested Profile */}
+                {/* Profile Display */}
                 {notif.suggestedProfile && notif.suggestedProfile.name !== 'AVOID' && (
                   <div style={{
                     fontSize: '11px',
                     padding: '6px 8px',
-                    backgroundColor: '#1e293b',
+                    backgroundColor: notif.isUsingSelectedProfile ? '#1e2e4a' : '#1e293b',
                     borderRadius: '4px',
-                    color: '#38bdf8',
-                    borderLeft: `3px solid ${getConditionColor(notif.tradingCondition)}`
+                    color: notif.isUsingSelectedProfile ? '#60a5fa' : '#38bdf8',
+                    borderLeft: `3px solid ${notif.isUsingSelectedProfile ? '#0ea5e9' : getConditionColor(notif.tradingCondition)}`
                   }}>
-                    💡 Suggested Profile: <strong>{notif.suggestedProfile.name}</strong>
+                    {notif.isUsingSelectedProfile ? '✓ Selected Profile:' : '💡 Suggested Profile:'} <strong>{notif.suggestedProfile.name}</strong>
                     <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '4px' }}>
                       {notif.suggestedProfile.timeframes?.join(' → ')}
                     </div>

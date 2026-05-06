@@ -85,8 +85,8 @@ const BitcoinScalpTradingPanel = () => {
     const handleInfiniteMonitorSignal = (event) => {
       const signal = event.detail;
       
-      // Only process BTCUSDT signals
-      if (signal.originalSymbol !== 'XXBTZUSD' && signal.symbol !== 'BTC/USD') {
+      // Only process BTC signals
+      if (signal.symbol !== 'BTC-USDT' && signal.symbol !== 'BTCUSDT' && signal.symbol !== 'BTC/USDT') {
         return;
       }
 
@@ -128,15 +128,21 @@ const BitcoinScalpTradingPanel = () => {
   // ============ API CALLS ============
   const fetchBitcoinPrice = async () => {
     try {
-      const response = await axios.get(apiConfig.getBinanceUrl('/api/v3/ticker/24hr?symbol=BTCUSDT'), {
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
+      const response = await axios.post(`${backendUrl}/api/market-data/ticker`, {
+        symbol: 'BTC-USDT',
+        exchange: 'coinbase'
+      }, {
         timeout: 5000
       });
       
-      const price = parseFloat(response.data.lastPrice);
-      const change = parseFloat(response.data.priceChangePercent);
-      
-      setCurrentPrice(price);
-      setPriceChange24h(change);
+      if (response.data.success && response.data.data) {
+        const price = parseFloat(response.data.data.lastPrice);
+        const change = parseFloat(response.data.data.priceChangePercent);
+        
+        setCurrentPrice(price);
+        setPriceChange24h(change);
+      }
     } catch (error) {
       console.error('Failed to fetch Bitcoin price:', error.message);
     }
@@ -211,13 +217,13 @@ const BitcoinScalpTradingPanel = () => {
 
     window.dispatchEvent(new CustomEvent('iqcent-signal', {
       detail: {
-        symbol: 'BTCUSDT',
+        symbol: 'BTC-USDT',
         direction: signal.direction,
         confidence: signal.confidence,
-        durationSeconds: 300,
+        durationSeconds: 10,
         tradeVariant: 'OTC',
         accountType: 'demo',
-        expiresAt: new Date(Date.now() + 5 * 60000).toISOString()
+        expiresAt: new Date(Date.now() + 10000).toISOString()
       }
     }));
   };

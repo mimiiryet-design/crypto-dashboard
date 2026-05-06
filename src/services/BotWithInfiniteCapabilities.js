@@ -63,7 +63,8 @@ export class BotWithInfiniteCapabilities {
         symbol,
         priceData,
         volumeData,
-        correlations
+        correlations,
+        'SCALP'
       );
 
       this.lastAnalysis = analysis;

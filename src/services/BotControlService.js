@@ -252,7 +252,7 @@ class BotControlService {
     this.lastConnectionCheckTime = now;
     
     try {
-      const response = await fetch('http://localhost:3001/api/health', {
+      const response = await fetch('/api/health', {
         method: 'GET',
         timeout: 2000
       });
@@ -302,7 +302,7 @@ class BotControlService {
       tradeVariant: signal.tradeVariant || 'OTC'
     };
 
-    const backendUrl = 'http://localhost:3001/api/bot/signal';
+    const backendUrl = '/api/bot/signal';
     
     try {
       const response = await fetch(backendUrl, {
@@ -397,7 +397,7 @@ class BotControlService {
     try {
       // First, try /api/bot/enable to check if bot is ready
       console.log('[BotControlService] Checking if backend bot is initialized...');
-      const enableResponse = await fetch('http://localhost:3001/api/bot/enable', {
+      const enableResponse = await fetch('/api/bot/enable', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({})
@@ -424,7 +424,7 @@ class BotControlService {
       if (enableResponse.status === 400) {
         console.warn('⚠️  Bot not initialized. Attempting to initialize bot now...');
         
-        const initResponse = await fetch('http://localhost:3001/api/bot/init', {
+        const initResponse = await fetch('/api/bot/init', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({})
@@ -447,7 +447,7 @@ class BotControlService {
         await new Promise(resolve => setTimeout(resolve, 2000));
 
         // Now try to enable it
-        const enableRetryResponse = await fetch('http://localhost:3001/api/bot/enable', {
+        const enableRetryResponse = await fetch('/api/bot/enable', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({})
@@ -608,7 +608,7 @@ class BotControlService {
     let signal = event.detail;
     console.log('[🔍 DEBUG] event.detail:', JSON.stringify(signal, null, 2));
     
-    // If signal is wrapped in detail.signal (TrustedSignalPanel format)
+
     if (signal && signal.signal && !signal.symbol) {
       console.log('[🔍 DEBUG] Unwrapping nested signal format');
       signal = signal.signal;
@@ -746,6 +746,10 @@ class BotControlService {
       // If symbol already contains a slash, it's already in Forex format (EUR/USD, etc.)
       if (monitorSignal.symbol.includes('/')) {
         console.log(`   ✅ Symbol is already in Forex format: ${tradingSymbol}`);
+      } else if (monitorSignal.symbol.includes('-')) {
+        // OKX format (BTC-USDT) → Binance format (BTCUSDT) conversion
+        tradingSymbol = monitorSignal.symbol.replace('-', '');
+        console.log(`   🔄 Converted OKX symbol: ${monitorSignal.symbol} → ${tradingSymbol}`);
       } else {
         // Kraken crypto → Forex pair conversion (for backwards compatibility)
         const krakenToForex = {
@@ -764,7 +768,7 @@ class BotControlService {
       }
 
       // Send to backend as IQCent signal
-      const backendUrl = 'http://localhost:3001/api/bot/signal';
+      const backendUrl = '/api/bot/signal';
       
       // Calculate adaptive duration based on confidence and risk level
       const baselineDuration = this.calculateFallbackDuration(monitorSignal.confidence || 0.65);
@@ -869,7 +873,7 @@ class BotControlService {
       }
 
       try {
-        const response = await fetch(`http://localhost:3001/api/bot/trade-result/${tradeId}`);
+        const response = await fetch(`/api/bot/trade-result/${tradeId}`);
         const data = await response.json();
 
         if (!data.success) {
@@ -984,7 +988,7 @@ class BotControlService {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      const response = await fetch('http://localhost:3001/api/bot/signal-history', {
+      const response = await fetch('/api/bot/signal-history', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'

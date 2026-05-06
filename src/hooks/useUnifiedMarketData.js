@@ -260,7 +260,7 @@ export const useUnifiedMarketData = (symbol, options = {}) => {
     sentimentIntervalRef.current = setInterval(() => {
       generateSentiment();
       generateAIPrediction();
-    }, 45000); // Every 45 seconds
+    }, 120000); // Every 120 seconds
 
     // Cleanup function
     return () => {

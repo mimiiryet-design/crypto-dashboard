@@ -64,6 +64,9 @@ export class ServiceWorkerManager {
   static init() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', this.handleBackgroundSyncMessage);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        console.log('[ServiceWorkerManager] Service Worker controller changed');
+      });
     }
     return this.register();
   }

@@ -37,57 +37,11 @@ export default defineConfig(({ mode }) => {
     plugins,
     server: {
       proxy: {
-        '/api/bot': {
+        '/api/': {
           target: 'http://localhost:3001',
           changeOrigin: true,
-          secure: false
-        },
-        '/api/coinbase-pro': {
-          target: 'https://api.exchange.coinbase.com',
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api\/coinbase-pro/, ''),
-          secure: true,
-          headers: {
-            'User-Agent': 'crypto-dashboard/1.0.0'
-          }
-        },
-        '/api/coinbase-advanced': {
-          target: 'https://api.coinbase.com',
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api\/coinbase-advanced/, ''),
-          secure: true,
-          headers: {
-            'User-Agent': 'crypto-dashboard/1.0.0'
-          },
-          configure: (proxy, options) => {
-            proxy.on('error', (err, req, res) => {
-              console.log('Coinbase Advanced proxy error:', err);
-            });
-            proxy.on('proxyReq', (proxyReq, req, res) => {
-              console.log('Coinbase Advanced proxy request:', req.method, req.url, '->', proxyReq.path);
-            });
-            proxy.on('proxyRes', (proxyRes, req, res) => {
-              console.log('Coinbase Advanced proxy response:', proxyRes.statusCode, req.url);
-            });
-          }
-        },
-        '/api/binance': {
-          target: 'https://api.binance.com',
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api\/binance/, ''),
-          secure: true,
-          headers: {
-            'User-Agent': 'crypto-dashboard/1.0.0'
-          }
-        },
-        '/api/coingecko': {
-          target: 'https://api.coingecko.com',
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api\/coingecko/, ''),
-          secure: true,
-          headers: {
-            'User-Agent': 'crypto-dashboard/1.0.0'
-          }
+          secure: false,
+          ws: true
         }
       }
     },

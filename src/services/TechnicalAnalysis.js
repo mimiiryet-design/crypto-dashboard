@@ -8,11 +8,18 @@ export class TechnicalAnalysis {
     this.indicators = {};
   }
 
-  // Calculate all technical indicators
-  calculateIndicators(priceData) {
-    if (!priceData || priceData.length < 50) {
+  /**
+   * Calculate all technical indicators with timeframe awareness
+   * Different timeframes require different period settings for accuracy
+   */
+  calculateIndicators(priceData, timeframe = '1m') {
+    const minCandles = this.getMinCandlesRequired(timeframe);
+    if (!priceData || priceData.length < minCandles) {
       return null;
     }
+
+    // Get adaptive periods for this timeframe
+    const periods = this.getAdaptivePeriods(timeframe);
 
     const closes = priceData.map(d => d.close);
     const highs = priceData.map(d => d.high);
@@ -20,34 +27,142 @@ export class TechnicalAnalysis {
     const volumes = priceData.map(d => d.volume);
 
     this.indicators = {
-      // Moving Averages
-      sma20: this.calculateSMA(closes, 20),
-      sma50: this.calculateSMA(closes, 50),
-      ema12: this.calculateEMA(closes, 12),
-      ema26: this.calculateEMA(closes, 26),
+      // Moving Averages (adapted periods)
+      sma20: this.calculateSMA(closes, periods.sma20),
+      sma50: this.calculateSMA(closes, periods.sma50),
+      ema12: this.calculateEMA(closes, periods.ema12),
+      ema26: this.calculateEMA(closes, periods.ema26),
 
-      // Momentum Indicators
-      rsi: this.calculateRSI(closes, 14),
-      macd: this.calculateMACD(closes),
-      stochastic: this.calculateStochastic(highs, lows, closes, 14),
+      // Momentum Indicators (adapted periods)
+      rsi: this.calculateRSI(closes, periods.rsi),
+      macd: this.calculateMACD(closes, periods.macd),
+      stochastic: this.calculateStochastic(highs, lows, closes, periods.stochastic),
 
-      // Volatility Indicators
-      bollingerBands: this.calculateBollingerBands(closes, 20, 2),
-      atr: this.calculateATR(highs, lows, closes, 14),
+      // Volatility Indicators (adapted periods)
+      bollingerBands: this.calculateBollingerBands(closes, periods.bollingerBands, 2),
+      atr: this.calculateATR(highs, lows, closes, periods.atr),
 
-      // Volume Indicators
-      volumeSMA: this.calculateSMA(volumes, 20),
-      volumeRatio: volumes[volumes.length - 1] / this.calculateSMA(volumes, 20).slice(-1)[0],
+      // Volume Indicators (adapted periods)
+      volumeSMA: this.calculateSMA(volumes, periods.volumeSMA),
+      volumeRatio: volumes[volumes.length - 1] / this.calculateSMA(volumes, periods.volumeSMA).slice(-1)[0],
 
       // Support and Resistance
       supportResistance: this.findSupportResistance(highs, lows),
 
       // Trend Analysis
       trend: this.analyzeTrend(closes),
-      momentum: this.calculateMomentum(closes, 10)
+      momentum: this.calculateMomentum(closes, periods.momentum),
+      
+      // Store which timeframe was used for debugging
+      timeframe,
+      periods
     };
 
     return this.indicators;
+  }
+
+  /**
+   * Get adaptive periods based on timeframe
+   * Scales indicator periods to match candle frequency
+   */
+  getAdaptivePeriods(timeframe) {
+    const periods = {
+      '1m': {
+        sma20: 5,      // 5 candles = ~5 min (instead of 20)
+        sma50: 12,     // 12 candles = ~12 min (instead of 50)
+        ema12: 5,      // Quick EMA
+        ema26: 10,     // Slower EMA
+        rsi: 7,        // Faster RSI for 1-min
+        macd: { fast: 5, slow: 13, signal: 5 },
+        stochastic: 7,
+        bollingerBands: 12,
+        atr: 7,
+        volumeSMA: 10,
+        momentum: 5
+      },
+      '5m': {
+        sma20: 10,
+        sma50: 20,
+        ema12: 7,
+        ema26: 14,
+        rsi: 10,
+        macd: { fast: 8, slow: 17, signal: 9 },
+        stochastic: 10,
+        bollingerBands: 15,
+        atr: 10,
+        volumeSMA: 15,
+        momentum: 8
+      },
+      '15m': {
+        sma20: 14,
+        sma50: 30,
+        ema12: 9,
+        ema26: 18,
+        rsi: 12,
+        macd: { fast: 10, slow: 20, signal: 10 },
+        stochastic: 12,
+        bollingerBands: 18,
+        atr: 12,
+        volumeSMA: 18,
+        momentum: 10
+      },
+      '1h': {
+        sma20: 20,     // Standard
+        sma50: 50,     // Standard
+        ema12: 12,     // Standard
+        ema26: 26,     // Standard
+        rsi: 14,       // Standard
+        macd: { fast: 12, slow: 26, signal: 9 },
+        stochastic: 14,
+        bollingerBands: 20,
+        atr: 14,
+        volumeSMA: 20,
+        momentum: 10
+      },
+      '4h': {
+        sma20: 20,
+        sma50: 50,
+        ema12: 12,
+        ema26: 26,
+        rsi: 14,
+        macd: { fast: 12, slow: 26, signal: 9 },
+        stochastic: 14,
+        bollingerBands: 20,
+        atr: 14,
+        volumeSMA: 20,
+        momentum: 10
+      },
+      '1d': {
+        sma20: 50,     // Longer periods for daily
+        sma50: 200,    // Standard long-term
+        ema12: 20,
+        ema26: 50,
+        rsi: 14,
+        macd: { fast: 12, slow: 26, signal: 9 },
+        stochastic: 14,
+        bollingerBands: 30,
+        atr: 14,
+        volumeSMA: 30,
+        momentum: 20
+      }
+    };
+
+    return periods[timeframe] || periods['1h'];
+  }
+
+  /**
+   * Get minimum candles required based on timeframe
+   * Ensures we have enough data for indicator calculation
+   */
+  getMinCandlesRequired(timeframe) {
+    const periods = this.getAdaptivePeriods(timeframe);
+    const largestPeriod = Math.max(
+      periods.sma50,
+      periods.sma20,
+      periods.ema26,
+      periods.bollingerBands
+    );
+    return Math.max(20, largestPeriod + 10);
   }
 
   // Simple Moving Average
@@ -100,17 +215,17 @@ export class TechnicalAnalysis {
     return rsi;
   }
 
-  // MACD (Moving Average Convergence Divergence)
-  calculateMACD(data) {
-    const ema12 = this.calculateEMA(data, 12);
-    const ema26 = this.calculateEMA(data, 26);
+  // MACD (Moving Average Convergence Divergence) - Timeframe adaptive
+  calculateMACD(data, periods = { fast: 12, slow: 26, signal: 9 }) {
+    const ema12 = this.calculateEMA(data, periods.fast);
+    const ema26 = this.calculateEMA(data, periods.slow);
     
     const macd = [];
     for (let i = 0; i < Math.min(ema12.length, ema26.length); i++) {
       macd.push(ema12[i] - ema26[i]);
     }
     
-    const signal = this.calculateEMA(macd, 9);
+    const signal = this.calculateEMA(macd, periods.signal);
     const histogram = [];
     
     for (let i = 0; i < Math.min(macd.length, signal.length); i++) {

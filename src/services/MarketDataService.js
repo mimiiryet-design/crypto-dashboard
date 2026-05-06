@@ -58,7 +58,8 @@ export class MarketDataService {
       return;
     }
 
-    const wsUrl = `wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@ticker`;
+    const streamName = `${symbol.toLowerCase()}@ticker`;
+    const wsUrl = `ws://localhost:3001/ws/tunnel?stream=${encodeURIComponent(streamName)}`;
     
     try {
       const ws = new WebSocket(wsUrl);

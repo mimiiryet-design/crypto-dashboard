@@ -11,19 +11,20 @@ import { UniversalMarketAnalysisEngine } from '../services/UniversalMarketAnalys
 import { CardStyle, PanelContainerStyle, PanelHeaderStyle, ControlsGridStyle, SelectStyle, SmallButtonStyle, getDirectionColor, SymbolCardBaseStyle, DataFreshnessStyle } from '../styles/monitorStyles';
 import { calculateVolumeData, isDataStale, getDataFreshnessText, createDebounce, shouldRefreshAnalysis } from '../utils/marketAnalysisUtils';
 import { MonitorErrorBoundary } from './MonitorErrorBoundary';
+import { getSelectedProfile } from '../services/MultiTimeframeSettingsProvider';
 import axios from 'axios';
 
 function InfiniteMonitorMultiSymbolDashboardContent() {
   const [engine] = useState(() => new UniversalMarketAnalysisEngine());
   
   const [symbolsData, setSymbolsData] = useState({});
-  const [selectedSymbols, setSelectedSymbols] = useState(['XXBTZUSD', 'XETHZUSD', 'XXRPZUSD']);
+  const [selectedSymbols, setSelectedSymbols] = useState(['BTC-USDT', 'ETH-USDT', 'XRP-USDT']);
   const [loadingSymbols, setLoadingSymbols] = useState(new Set());
   const [sortBy, setSortBy] = useState('confidence');
   const [filterDirection, setFilterDirection] = useState(null);
   const [minConfidence, setMinConfidence] = useState(0.6);
 
-  const availableSymbols = ['XXBTZUSD', 'XETHZUSD', 'XXRPZUSD', 'XADAZUSD', 'SOLZUSD', 'XDOTZUSD', 'LTCZUSD', 'XBCHZUSD'];
+  const availableSymbols = ['BTC-USDT', 'ETH-USDT', 'XRP-USDT', 'SOL-USDT', 'DOGE-USDT', 'ADA-USDT', 'LINK-USDT', 'LTC-USDT'];
   const analysisCache = useRef({});
   const debouncedAnalyzeRef = useRef(null);
 
@@ -36,10 +37,10 @@ function InfiniteMonitorMultiSymbolDashboardContent() {
 
       setLoadingSymbols(prev => new Set([...prev, symbol]));
 
-      const response = await axios.post('http://localhost:3001/api/market-data/ohlc', {
+      const response = await axios.post('/api/market-data/ohlc', {
         symbol: symbol,
         interval: 1,
-        exchange: 'kraken'
+        exchange: 'coinbase'
       }, {
         timeout: 15000
       });
@@ -65,7 +66,7 @@ function InfiniteMonitorMultiSymbolDashboardContent() {
       }
 
       const volumeData = calculateVolumeData(data);
-      const analysis = await engine.analyzeMarket(symbol, data, volumeData, {});
+      const analysis = await engine.analyzeMarket(symbol, data, volumeData, {}, getSelectedProfile());
 
       const result = {
         symbol,

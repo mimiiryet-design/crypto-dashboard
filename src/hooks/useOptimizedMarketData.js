@@ -6,7 +6,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { optimizedMarketDataService } from '../services/OptimizedMarketDataService.js';
 
-export const useOptimizedMarketData = (symbol = 'BTCUSDT') => {
+export const useOptimizedMarketData = (symbol = 'BTC-USDT') => {
   const [marketData, setMarketData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -140,19 +140,19 @@ export const useOptimizedMarketData = (symbol = 'BTCUSDT') => {
     
     // Common mappings
     const symbolMappings = {
-      'doge': ['DOGEUSDT'],
-      'dogecoin': ['DOGEUSDT'],
-      'bitcoin': ['BTCUSDT'],
-      'btc': ['BTCUSDT'],
-      'ethereum': ['ETHUSDT'],
-      'eth': ['ETHUSDT'],
-      'shiba': ['SHIBUSDT'],
-      'cardano': ['ADAUSDT'],
-      'ada': ['ADAUSDT'],
-      'solana': ['SOLUSDT'],
-      'sol': ['SOLUSDT'],
-      'ripple': ['XRPUSDT'],
-      'xrp': ['XRPUSDT']
+      'doge': ['DOGE-USDT'],
+      'dogecoin': ['DOGE-USDT'],
+      'bitcoin': ['BTC-USDT'],
+      'btc': ['BTC-USDT'],
+      'ethereum': ['ETH-USDT'],
+      'eth': ['ETH-USDT'],
+      'shiba': ['SHIB-USDT'],
+      'cardano': ['ADA-USDT'],
+      'ada': ['ADA-USDT'],
+      'solana': ['SOL-USDT'],
+      'sol': ['SOL-USDT'],
+      'ripple': ['XRP-USDT'],
+      'xrp': ['XRP-USDT']
     };
     
     if (symbolMappings[input]) {
@@ -161,7 +161,7 @@ export const useOptimizedMarketData = (symbol = 'BTCUSDT') => {
     
     // Add USDT suffix if not present
     if (!input.includes('usdt') && !input.includes('busd')) {
-      suggestions.push(`${inputSymbol.toUpperCase()}USDT`);
+      suggestions.push(`${inputSymbol.toUpperCase()}-USDT`);
     }
     
     return suggestions;

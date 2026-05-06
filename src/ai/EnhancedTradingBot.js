@@ -176,7 +176,7 @@ export class EnhancedTradingBot {
   // Calculate position sizing
   calculatePositionSizing(symbol, signal, marketData) {
     // Mock account balance for demonstration
-    const accountBalance = 10000; // $10,000 USD
+    const accountBalance = 10000; // $10,000 USDT
     
     // Get current price
     const currentPrice = marketData.price || marketData.market_data?.current_price?.usd || 50000;

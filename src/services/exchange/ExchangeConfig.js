@@ -30,7 +30,7 @@ export const EXCHANGE_CONFIGS = {
     maxRetries: 3,
     retryDelay: 800,
     description: 'US-based exchange, regulated, REST API',
-    supportedPairs: ['BTC-USD', 'ETH-USD', 'USDC-USD'],
+    supportedPairs: ['BTC-USDT', 'ETH-USDT', 'USDC-USDT'],
     healthCheckInterval: 60000,
     requiresApiKey: true,
     requiresSecret: true,

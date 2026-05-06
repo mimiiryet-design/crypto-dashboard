@@ -12,6 +12,9 @@ import path from 'path';
 import axios from 'axios';
 import http from 'http';
 import WebSocket from 'ws';
+import { HttpProxyAgent } from 'http-proxy-agent';
+import { HttpsProxyAgent } from 'https-proxy-agent';
+import { SocksProxyAgent } from 'socks-proxy-agent';
 import { PuppeteerBotController } from './PuppeteerBotController.js';
 import { TwelvedataService } from './TwelvedataService.js';
 import { FinnhubService } from './FinnhubService.js';
@@ -20,6 +23,110 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+// ============================================
+// PROXY SUPPORT FOR BINANCE CONNECTIONS
+// ============================================
+let httpAgent = null;
+let httpsAgent = null;
+let wsProxyAgent = null;
+
+function initializeProxyAgents() {
+  const proxyUrl = process.env.PROXY_URL;
+  
+  if (proxyUrl) {
+    console.log(`🔌 [Proxy] Using proxy: ${proxyUrl.replace(/\/\/.+@/, '//***:***@')}`);
+    
+    const agentOptions = {
+      rejectUnauthorized: false,
+      keepAlive: true,
+      keepAliveMsecs: 30000,
+      maxSockets: 50,
+      maxFreeSockets: 10,
+      timeout: 60000,
+      freeSocketTimeout: 30000
+    };
+    
+    const wsProxyOptions = {
+      rejectUnauthorized: false,
+      keepAlive: true,
+      keepAliveMsecs: 30000,
+      maxSockets: 100,
+      maxFreeSockets: 20,
+      timeout: 120000,
+      freeSocketTimeout: 60000
+    };
+    
+    if (proxyUrl.startsWith('socks5://') || proxyUrl.startsWith('socks4://')) {
+      const socksOptions = {
+        rejectUnauthorized: false,
+        keepAlive: true,
+        keepAliveMsecs: 30000,
+        maxSockets: 100,
+        maxFreeSockets: 20,
+        timeout: 120000,
+        freeSocketTimeout: 60000
+      };
+      const agent = new SocksProxyAgent(proxyUrl, socksOptions);
+      httpAgent = agent;
+      httpsAgent = agent;
+      wsProxyAgent = agent;
+      console.log(`🔌 [Proxy] SOCKS5 proxy configured (native WebSocket support)`);
+    } else if (proxyUrl.startsWith('https://')) {
+      httpAgent = new HttpProxyAgent(proxyUrl);
+      httpsAgent = new HttpsProxyAgent(proxyUrl, agentOptions);
+      wsProxyAgent = new HttpsProxyAgent(proxyUrl, wsProxyOptions);
+      console.log(`🔌 [Proxy] HTTPS proxy configured (WebSocket tunneling enabled)`);
+    } else if (proxyUrl.startsWith('http://')) {
+      httpAgent = new HttpProxyAgent(proxyUrl);
+      httpsAgent = new HttpsProxyAgent(proxyUrl, agentOptions);
+      wsProxyAgent = new HttpsProxyAgent(proxyUrl, wsProxyOptions);
+      console.log(`🔌 [Proxy] HTTP proxy configured (WebSocket tunneling enabled via CONNECT)`);
+    } else {
+      console.warn(`⚠️ [Proxy] Invalid proxy URL: ${proxyUrl}`);
+    }
+  } else {
+    console.log(`🔌 [Proxy] No proxy configured (set PROXY_URL in .env to enable)`);
+  }
+}
+
+initializeProxyAgents();
+
+// ============================================
+// REQUEST THROTTLING FOR API RATE LIMITING
+// ============================================
+const requestQueue = {
+  binance: { pending: 0, maxConcurrent: 1 },
+  coinbase: { pending: 0, maxConcurrent: 3 },
+  coingecko: { pending: 0, maxConcurrent: 5 }
+};
+const symbolLastRequestTime = new Map(); // Track last request time per symbol
+const minDelayBetweenSymbolRequests = 2000; // Minimum ms between requests for same symbol (2s for proxy stability)
+
+async function throttleRequest(apiName, fn) {
+  const config = requestQueue[apiName] || { pending: 0, maxConcurrent: 10 };
+  
+  while (config.pending >= config.maxConcurrent) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  
+  config.pending++;
+  try {
+    return await fn();
+  } finally {
+    config.pending--;
+  }
+}
+
+async function waitForSymbolThrottle(symbol, minDelay = 2000) {
+  const lastTime = symbolLastRequestTime.get(symbol) || 0;
+  const timeSinceLastRequest = Date.now() - lastTime;
+  if (timeSinceLastRequest < minDelay) {
+    const waitTime = minDelay - timeSinceLastRequest;
+    await new Promise(resolve => setTimeout(resolve, waitTime));
+  }
+  symbolLastRequestTime.set(symbol, Date.now());
+}
 
 // Middleware
 app.use(cors());
@@ -187,7 +294,7 @@ class TradeQueue {
   }
 }
 
-const tradeQueue = new TradeQueue();
+const tradeQueue = new TradeQueue(5, 10240);
 
 // ============================================
 // BUTTON COORDINATES CONFIGURATION
@@ -796,7 +903,7 @@ app.get('/api/bot/diagnose', async (req, res) => {
  */
 app.get('/api/bot/verify-trade', async (req, res) => {
   try {
-    const { symbol = 'BTC/USD', direction = 'buy' } = req.query;
+    const { symbol = 'BTC-USDT', direction = 'buy' } = req.query;
     
     console.log('\n════════════════════════════════════════════════════════════');
     console.log('📡 [BACKEND] /api/bot/verify-trade REQUEST RECEIVED');
@@ -1186,7 +1293,9 @@ app.get('/api/binance/*', async (req, res) => {
     // Forward query parameters
     const response = await axios.get(url, {
       params: req.query,
-      timeout: 10000
+      timeout: 10000,
+      httpAgent: httpAgent,
+      httpsAgent: httpsAgent
     });
     
     res.json(response.data);
@@ -1198,6 +1307,239 @@ app.get('/api/binance/*', async (req, res) => {
     });
   }
 });
+
+let binanceWebSocketConnections = new Map(); // symbol-interval -> WebSocket connection
+let forexSubscriptions = new Map(); // 'pair-timeframe' -> Set of client WebSockets
+let forexStreamInterval = null;
+
+/**
+ * Forex Real-Time Subscription Handler
+ * POST /api/forex/subscribe-realtime
+ * Acknowledges subscription request (frontend uses polling + WebSocket for updates)
+ */
+app.post('/api/forex/subscribe-realtime', (req, res) => {
+  try {
+    const { pairs, timeframe } = req.body;
+    
+    if (!pairs || !Array.isArray(pairs) || pairs.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Pairs array is required'
+      });
+    }
+
+    const tf = timeframe || '1m';
+    
+    console.log(`✅ [Forex Real-Time] Subscription request for ${pairs.join(', ')} at ${tf}`);
+    console.log(`   ℹ️  Backend will stream live forex candles via WebSocket`);
+    
+    startForexStream(pairs, tf);
+    
+    return res.json({
+      success: true,
+      message: 'Subscribed to real-time forex streams',
+      pairs: pairs,
+      timeframe: tf,
+      provider: 'forex-websocket-stream'
+    });
+  } catch (error) {
+    console.error('❌ [Forex Real-Time] Error:', error.message);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+/**
+ * Binance Real-Time Subscription Handler
+ * POST /api/binance/subscribe-realtime
+ * Establishes WebSocket connections to Binance for real-time kline data
+ * Supports multiple intervals per symbol for multi-timeframe analysis
+ * 
+ * NOTE: Binance public WebSocket streams may be blocked in some regions.
+ * The system will fall back to REST API polling if connections fail.
+ */
+app.post('/api/binance/subscribe-realtime', (req, res) => {
+  try {
+    const { symbols, intervals, timeframes, enableWs = false } = req.body;
+    
+    if (!symbols || !Array.isArray(symbols) || symbols.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Symbols array is required'
+      });
+    }
+
+    if (!intervals || !Array.isArray(intervals) || intervals.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Intervals array is required'
+      });
+    }
+
+    const apiKey = process.env.BINANCE_API_KEY?.trim();
+    const apiSecret = process.env.BINANCE_API_SECRET?.trim();
+
+    if (!apiKey || !apiSecret) {
+      console.warn('⚠️ [Binance Real-Time] API keys not configured - public streams may be blocked');
+    }
+
+    if (enableWs) {
+      console.log(`📡 [Binance Real-Time] Attempting to establish WebSocket connections...`);
+      setupBinanceRealTimeStreams(symbols, intervals, timeframes);
+    } else {
+      console.log(`📡 [Binance Real-Time] WebSocket disabled - using REST API polling fallback`);
+    }
+    
+    console.log(`✅ [Binance Real-Time] Subscription request for ${symbols.join(', ')} at intervals: ${intervals.join(', ')} (timeframes: ${(timeframes || intervals).join(', ')})`);
+    
+    return res.json({
+      success: true,
+      message: enableWs ? 'Subscribed to real-time WebSocket streams' : 'Using polling fallback (WebSocket disabled)',
+      symbols: symbols,
+      intervals: intervals,
+      timeframes: timeframes || intervals,
+      provider: enableWs ? 'binance-public-ws' : 'binance-rest-polling',
+      note: 'If WebSocket connections fail, system automatically falls back to REST API polling'
+    });
+  } catch (error) {
+    console.error('❌ [Binance Real-Time] Error:', error.message);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+/**
+ * Setup Binance WebSocket connections for real-time kline data
+ * Creates separate connections for each symbol-interval combination
+ * Uses staggered connection attempts to avoid rate limiting
+ */
+function setupBinanceRealTimeStreams(symbols, intervals, timeframes) {
+  let connectionIndex = 0;
+  const connectionDelay = 500;
+  
+  symbols.forEach(symbol => {
+    intervals.forEach((interval, idx) => {
+      const connectionKey = `${symbol}-${interval}`;
+      
+      if (binanceWebSocketConnections.has(connectionKey)) {
+        console.log(`[Binance Real-Time] Already connected to ${symbol} (${interval}m), skipping...`);
+        return;
+      }
+
+      const streamName = `${symbol.toLowerCase()}@kline_${interval}m`;
+      const wsUrl = `wss://stream.binance.com:9443/ws/${streamName}`;
+      const timeframe = timeframes && timeframes[idx] ? timeframes[idx] : `${interval}m`;
+      
+      setTimeout(() => {
+        console.log(`🔗 [Binance Real-Time] Connecting to ${symbol} (${timeframe}) - ${wsUrl}`);
+        
+        let retryCount = 0;
+        const maxProxyRetries = 1;
+        let useProxyForConnection = true;
+        
+        function attemptConnection() {
+          const wsOptions = {
+            perMessageDeflate: false,
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+              'Connection': 'Upgrade',
+              'Upgrade': 'websocket'
+            }
+          };
+          
+          if (useProxyForConnection && wsProxyAgent) {
+            wsOptions.agent = wsProxyAgent;
+            console.log(`🔌 [Binance Real-Time] Using proxy agent for WebSocket tunnel`);
+          }
+          
+          const ws = new WebSocket(wsUrl, wsOptions);
+          
+          ws.on('open', () => {
+            console.log(`✅ [Binance Real-Time] Connected to ${symbol} at ${timeframe}${useProxyForConnection && wsProxyAgent ? ' (via proxy)' : ' (direct)'}`);
+          });
+          
+          ws.on('message', (data) => {
+            try {
+              const message = JSON.parse(data);
+              
+              if (message.e === 'kline') {
+                const klineData = message.k;
+                
+                const candle = {
+                  symbol: symbol,
+                  interval: interval,
+                  timeframe: timeframe,
+                  timestamp: klineData.t,
+                  open: parseFloat(klineData.o),
+                  high: parseFloat(klineData.h),
+                  low: parseFloat(klineData.l),
+                  close: parseFloat(klineData.c),
+                  volume: parseFloat(klineData.v),
+                  isClosed: klineData.x
+                };
+                
+                console.log(`⚡ [Binance Real-Time] ${symbol} (${timeframe}): ${candle.close.toFixed(2)}`);
+                
+                broadcastToClients({
+                  type: 'binance_candle',
+                  stream: streamName,
+                  data: message,
+                  candle: candle
+                });
+              }
+            } catch (err) {
+              console.error(`[Binance Real-Time] Failed to parse ${symbol} (${timeframe}) message:`, err.message);
+            }
+          });
+          
+          let dataReceived = false;
+          
+          ws.on('error', (error) => {
+            console.error(`❌ [Binance Real-Time] Error on ${symbol} (${timeframe}):`, error.message);
+            
+            if (error.message.includes('403')) {
+              console.warn(`⚠️ [Binance Real-Time] 403 Forbidden - Proxy authentication or Binance restriction`);
+            } else if (error.message.includes('407')) {
+              console.warn(`⚠️ [Binance Real-Time] 407 Proxy Auth Required - Verify SOCKS5 credentials`);
+            } else if (error.message.includes('451')) {
+              console.warn(`⚠️ [Binance Real-Time] 451 Unavailable For Legal Reasons - Binance blocking this region`);
+              console.warn(`💡 [Binance Real-Time] Proxy should bypass this. Check if proxy IP is in acceptable region`);
+            } else if (error.message.includes('Socket closed')) {
+              console.warn(`⚠️ [Binance Real-Time] Socket closed - SOCKS5 proxy may not support WebSocket tunneling`);
+              console.warn(`💡 [Binance Real-Time] Falling back to REST API polling instead`);
+            } else if (error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
+              console.warn(`⚠️ [Binance Real-Time] Connection refused - Proxy URL or network issue`);
+            } else if (error.message.includes('ETIMEDOUT') || error.message.includes('timeout')) {
+              console.warn(`⚠️ [Binance Real-Time] Connection timeout - Proxy is slow or unreachable`);
+            }
+          });
+          
+          ws.on('close', () => {
+            if (!dataReceived && wsProxyAgent) {
+              console.warn(`⚠️ [Binance Real-Time] Socket closed before data - SOCKS5 WebSocket unsupported`);
+              console.warn(`💡 [Binance Real-Time] Using REST polling fallback (already working via proxy)`);
+            }
+            binanceWebSocketConnections.delete(connectionKey);
+          });
+          
+          ws.on('message', () => {
+            dataReceived = true;
+          });
+          
+          binanceWebSocketConnections.set(connectionKey, ws);
+        }
+        
+        attemptConnection();
+      }, connectionIndex * connectionDelay);
+      
+      connectionIndex++;
+    });
+  });
+}
 
 /**
  * Generic Binance API proxy for POST requests
@@ -1213,7 +1555,9 @@ app.post('/api/binance/*', async (req, res) => {
     const response = await axios.post(url, req.body, {
       params: req.query,
       timeout: 10000,
-      headers: req.headers
+      headers: req.headers,
+      httpAgent: httpAgent,
+      httpsAgent: httpsAgent
     });
     
     res.json(response.data);
@@ -1341,30 +1685,18 @@ app.post('/api/coinbase-pro/*', async (req, res) => {
 // ============================================
 
 /**
- * CoinGecko API proxy
+ * CoinGecko API proxy - DISABLED (using OKX instead)
+ * Kept for backwards compatibility but should not be used
  * GET /api/coingecko/*
  */
+/*
 app.get('/api/coingecko/*', async (req, res) => {
-  try {
-    const path = req.params[0];
-    const url = `https://api.coingecko.com/${path}`;
-    
-    console.log(`💰 [CoinGecko Proxy] GET ${url}`);
-    
-    const response = await axios.get(url, {
-      params: req.query,
-      timeout: 10000
-    });
-    
-    res.json(response.data);
-  } catch (error) {
-    console.error(`❌ [CoinGecko Proxy] Error:`, error.message);
-    res.status(error.response?.status || 500).json({
-      success: false,
-      error: error.message
-    });
-  }
+  res.status(410).json({
+    success: false,
+    error: 'CoinGecko proxy deprecated - use OKX API instead'
+  });
 });
+*/
 /**
  * Fetch OHLC data from multiple exchanges via proxy
  * Avoids CORS errors when calling from browser
@@ -1374,7 +1706,7 @@ app.get('/api/coingecko/*', async (req, res) => {
  */
 app.post('/api/market-data/ohlc', async (req, res) => {
   try {
-    const { symbol, interval = 60, exchange = 'kraken' } = req.body;
+    const { symbol, interval = 60, exchange = 'coinbase', sinceTimestamp } = req.body;
     
     if (!symbol) {
       return res.status(400).json({
@@ -1383,7 +1715,8 @@ app.post('/api/market-data/ohlc', async (req, res) => {
       });
     }
 
-    console.log(`📊 [${exchange.toUpperCase()}] Fetching OHLC for ${symbol} (interval: ${interval}m)`);
+    const fetchType = sinceTimestamp ? '🔄 Delta' : '📥 Full';
+    console.log(`${fetchType} [${exchange.toUpperCase()}] Fetching OHLC for ${symbol} (interval: ${interval}m)${sinceTimestamp ? ` since ${new Date(sinceTimestamp).toISOString()}` : ''}`);
 
     let transformedData = [];
     let apiResponse;
@@ -1393,6 +1726,19 @@ app.post('/api/market-data/ohlc', async (req, res) => {
         let krakenSuccess = false;
         let lastKrakenErr = null;
         
+        // Kraken supported intervals: 1, 5, 15, 30, 60, 240, 1440, 10080, 21600
+        const KRAKEN_VALID_INTERVALS = [1, 5, 15, 30, 60, 240, 1440, 10080, 21600];
+        let krakenInterval = interval;
+        
+        // Map unsupported intervals to closest supported Kraken interval
+        if (!KRAKEN_VALID_INTERVALS.includes(interval)) {
+          const closest = KRAKEN_VALID_INTERVALS.reduce((prev, curr) =>
+            Math.abs(curr - interval) < Math.abs(prev - interval) ? curr : prev
+          );
+          console.warn(`⚠️ [Kraken] Interval ${interval}m not supported, using closest: ${closest}m`);
+          krakenInterval = closest;
+        }
+        
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
             console.log(`📡 [Kraken] Fetching: ${symbol}${attempt > 0 ? ` (attempt ${attempt + 1})` : ''}`);
@@ -1400,7 +1746,7 @@ app.post('/api/market-data/ohlc', async (req, res) => {
             apiResponse = await axios.get('https://api.kraken.com/0/public/OHLC', {
               params: {
                 pair: symbol,
-                interval: interval
+                interval: krakenInterval
               },
               headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -1473,27 +1819,43 @@ app.post('/api/market-data/ohlc', async (req, res) => {
         let binanceSuccess = false;
         let lastBinanceErr = null;
         
+        // Convert symbol to Binance format if it's hyphenated (from OKX or other exchanges)
+        let binanceSymbol = symbol;
+        if (symbol.includes('-')) {
+          // Convert BTC-USDT -> BTCUSDT
+          binanceSymbol = symbol.replace('-', '');
+        }
+        
+        // Apply per-symbol and global request throttling for proxy stability
+        await waitForSymbolThrottle(binanceSymbol);
+        
         // Retry logic with exponential backoff for rate limiting
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
-            // 🌐 Try Binance.US API (different geographic restrictions)
-            console.log(`📡 [Binance.US] Fetching: ${symbol}${attempt > 0 ? ` (attempt ${attempt + 1})` : ''}`);
+            // 🌐 Try Binance API (with global concurrency throttle)
+            console.log(`📡 [Binance] Fetching: ${binanceSymbol}${attempt > 0 ? ` (attempt ${attempt + 1})` : ''}`);
             
-            apiResponse = await axios.get('https://api.binance.us/api/v3/klines', {
-              params: {
-                symbol: symbol,
-                interval: `${interval}m`,
-                limit: 100
-              },
-              headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Accept': 'application/json',
-                'Accept-Encoding': 'gzip, deflate, br',
-                'Accept-Language': 'en-US,en;q=0.9',
-                'Cache-Control': 'no-cache',
-                'Pragma': 'no-cache'
-              },
-              timeout: 10000
+            // Wrap axios call in throttle queue to limit concurrent Binance requests to 1
+            apiResponse = await throttleRequest('binance', async () => {
+              return await axios.get('https://api.binance.com/api/v3/klines', {
+                params: {
+                  symbol: binanceSymbol,
+                  interval: `${interval}m`,
+                  limit: 100
+                },
+                headers: {
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                  'Accept': 'application/json',
+                  'Accept-Encoding': 'gzip, deflate, br',
+                  'Accept-Language': 'en-US,en;q=0.9',
+                  'Cache-Control': 'no-cache',
+                  'Pragma': 'no-cache'
+                },
+                timeout: 10000,
+                httpAgent: httpAgent,
+                httpsAgent: httpsAgent,
+                rejectUnauthorized: false
+              });
             });
             
             let data = apiResponse.data;
@@ -1516,56 +1878,101 @@ app.post('/api/market-data/ohlc', async (req, res) => {
           } catch (binanceErr) {
             lastBinanceErr = binanceErr.message;
             const status = binanceErr.response?.status;
-            // Check if it's a rate limit or temporary error (400, 408, 429, 5xx)
-            // 400 can be returned by Binance for rate limiting in some cases
-            const isRetryable = attempt < 2 && (status === 400 || status === 408 || status === 429 || (status && status >= 500));
+            const errCode = binanceErr.code;
+            const isSSLError = errCode === 'EPROTO' || errCode === 'ECONNRESET' || errCode === 'ETIMEDOUT' || errCode === 'ENOTFOUND';
+            const isTimeout = errCode === 'ECONNABORTED' || binanceErr.message?.includes('timeout');
+            
+            // Check if it's a rate limit or temporary error (400, 408, 429, 451, 5xx, connection/SSL errors, or timeouts)
+            // 451 = Unavailable For Legal Reasons (ISP/proxy blocking, usually temporary)
+            // EPROTO/ECONNRESET = SSL/Network protocol errors from proxy
+            // ECONNABORTED = Connection timeout
+            const isRetryable = attempt < 2 && (
+              status === 400 || status === 408 || status === 429 || status === 451 || 
+              (status && status >= 500) || isSSLError || isTimeout
+            );
             
             if (isRetryable) {
-              const delayMs = Math.pow(2, attempt) * 1000;
-              console.warn(`⏳ [Binance.US] Rate limited or temporarily unavailable (${status}), retrying in ${delayMs}ms...`);
+              const delayMs = Math.pow(2, attempt) * 1000 + ((status === 451 || isSSLError || isTimeout) ? 2000 : 0);
+              let reason = 'Unknown error';
+              if (isSSLError) reason = `SSL error [${errCode}]`;
+              else if (isTimeout) reason = 'Request timeout';
+              else if (status) reason = `HTTP ${status}`;
+              
+              console.warn(`⏳ [Binance] ${reason}, retrying in ${delayMs}ms...`);
               await new Promise(resolve => setTimeout(resolve, delayMs));
             } else {
-              console.error(`❌ Binance API error for ${symbol} (${status}):`, binanceErr.message);
+              let errContext = '';
+              if (isSSLError) errContext = ` [${errCode}]`;
+              else if (isTimeout) errContext = ' (timeout)';
+              else if (status) errContext = ` (${status})`;
+              
+              console.error(`❌ Binance API error for ${symbol}${errContext}:`, binanceErr.message);
               break; // Don't retry on other errors
             }
           }
         }
         
         if (!binanceSuccess) {
-          return res.status(400).json({
+          const errorMsg = lastBinanceErr || 'Unknown error';
+          const isNetworkError = errorMsg.includes('ENOTFOUND') || errorMsg.includes('ECONNREFUSED') || errorMsg.includes('timeout');
+          const statusCode = isNetworkError ? 503 : 502;
+          console.error(`❌ [Binance] Failed after retries: ${errorMsg}`);
+          return res.status(statusCode).json({
             success: false,
-            error: `Binance API error: ${lastBinanceErr || 'Unknown error'}`
+            error: `Binance API error: ${errorMsg}`,
+            details: isNetworkError ? 'Network connectivity issue - check firewall/DNS/internet connection' : 'API gateway error'
           });
         }
         break;
 
       case 'coinbase':
-        // Symbol format: BTC-USD, ETH-USD, etc.
+        // Symbol format: BTC-USDT, ETH-USDT, etc.
         let coinbaseSuccess = false;
         let lastCoinbaseErr = null;
+        
+        // Coinbase supported intervals: 1m, 5m, 15m, 1h, 6h, 1d (60s, 300s, 900s, 3600s, 21600s, 86400s)
+        const COINBASE_VALID_INTERVALS = [1, 5, 15, 60, 360, 1440];
+        let coinbaseInterval = interval;
+        
+        // Map unsupported intervals to closest supported Coinbase interval
+        if (!COINBASE_VALID_INTERVALS.includes(interval)) {
+          const closest = COINBASE_VALID_INTERVALS.reduce((prev, curr) =>
+            Math.abs(curr - interval) < Math.abs(prev - interval) ? curr : prev
+          );
+          console.warn(`⚠️ [Coinbase] Interval ${interval}m not supported, using closest: ${closest}m`);
+          coinbaseInterval = closest;
+        }
+
+        // Apply per-symbol and global request throttling for proxy stability
+        // Use shorter delay for Coinbase (500ms) compared to Binance (2000ms)
+        await waitForSymbolThrottle(symbol, 500);
         
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
             console.log(`📡 [Coinbase] Fetching: ${symbol}${attempt > 0 ? ` (attempt ${attempt + 1})` : ''}`);
             
-            apiResponse = await axios.get(`https://api.exchange.coinbase.com/products/${symbol}/candles`, {
-              params: {
-                granularity: interval * 60  // Coinbase uses seconds
-              },
-              headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Accept': 'application/json',
-                'Accept-Encoding': 'gzip, deflate, br',
-                'Accept-Language': 'en-US,en;q=0.9',
-                'Cache-Control': 'no-cache',
-                'Origin': 'https://exchange.coinbase.com',
-                'Referer': 'https://exchange.coinbase.com/',
-                'Sec-Fetch-Dest': 'empty',
-                'Sec-Fetch-Mode': 'cors',
-                'Sec-Fetch-Site': 'same-site',
-                'Pragma': 'no-cache'
-              },
-              timeout: 10000
+            // Wrap axios call in throttle queue
+            apiResponse = await throttleRequest('coinbase', async () => {
+              return await axios.get(`https://api.exchange.coinbase.com/products/${symbol}/candles`, {
+                params: {
+                  granularity: coinbaseInterval * 60  // Coinbase uses seconds
+                },
+                headers: {
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                  'Accept': 'application/json',
+                  'Accept-Encoding': 'gzip, deflate, br',
+                  'Accept-Language': 'en-US,en;q=0.9',
+                  'Cache-Control': 'no-cache',
+                  'Origin': 'https://exchange.coinbase.com',
+                  'Referer': 'https://exchange.coinbase.com/',
+                  'Sec-Fetch-Dest': 'empty',
+                  'Sec-Fetch-Mode': 'cors',
+                  'Sec-Fetch-Site': 'same-site',
+                  'Pragma': 'no-cache'
+                },
+                timeout: 10000,
+                rejectUnauthorized: false
+              });
             });
 
             if (Array.isArray(apiResponse.data)) {
@@ -1579,13 +1986,14 @@ app.post('/api/market-data/ohlc', async (req, res) => {
                 break;
               }
               
-              transformedData = apiResponse.data.reverse().map(candle => ({
+              // Standardize transformation: match Binance behavior (limit 100, Quote Volume)
+              transformedData = apiResponse.data.slice(0, 100).reverse().map(candle => ({
                 timestamp: candle[0] * 1000,
                 open: parseFloat(candle[3]),
                 high: parseFloat(candle[2]),
                 low: parseFloat(candle[1]),
                 close: parseFloat(candle[4]),
-                volume: parseFloat(candle[5])
+                volume: parseFloat(candle[5]) * parseFloat(candle[4]) // Simulated Quote Volume (Price * Base Volume)
               }));
               coinbaseSuccess = true;
               break;
@@ -1597,6 +2005,9 @@ app.post('/api/market-data/ohlc', async (req, res) => {
           } catch (cbErr) {
             lastCoinbaseErr = cbErr.message;
             const status = cbErr.response?.status;
+            const errCode = cbErr.code;
+            const isSSLError = errCode === 'EPROTO' || errCode === 'ECONNRESET' || errCode === 'ETIMEDOUT' || errCode === 'ENOTFOUND';
+            const isTimeout = errCode === 'ECONNABORTED' || cbErr.message?.includes('timeout');
             
             if (cbErr.response?.status === 404) {
               console.error(`❌ Coinbase API error for ${symbol}: Product not found (404)`);
@@ -1604,11 +2015,19 @@ app.post('/api/market-data/ohlc', async (req, res) => {
               break;
             }
             
-            const isRetryable = attempt < 2 && (status === 408 || status === 429 || (status && status >= 500));
+            const isRetryable = attempt < 2 && (
+              status === 408 || status === 429 || status === 451 || 
+              (status && status >= 500) || isSSLError || isTimeout
+            );
             
             if (isRetryable) {
-              const delayMs = Math.pow(2, attempt) * 1000;
-              console.warn(`⏳ [Coinbase] Error (${status}), retrying in ${delayMs}ms...`);
+              const delayMs = Math.pow(2, attempt) * 1000 + ((status === 451 || isSSLError || isTimeout) ? 2000 : 0);
+              let reason = 'Unknown error';
+              if (isSSLError) reason = `SSL error [${errCode}]`;
+              else if (isTimeout) reason = 'Request timeout';
+              else if (status) reason = `HTTP ${status}`;
+              
+              console.warn(`⏳ [Coinbase] ${reason}, retrying in ${delayMs}ms...`);
               await new Promise(resolve => setTimeout(resolve, delayMs));
             } else {
               console.error(`❌ Coinbase API error for ${symbol} (${status}):`, cbErr.message);
@@ -1618,9 +2037,14 @@ app.post('/api/market-data/ohlc', async (req, res) => {
         }
         
         if (!coinbaseSuccess) {
-          return res.status(400).json({
+          const errorMsg = lastCoinbaseErr || 'Unknown error';
+          const isNetworkError = errorMsg.includes('ENOTFOUND') || errorMsg.includes('ECONNREFUSED') || errorMsg.includes('timeout');
+          const statusCode = isNetworkError ? 503 : 502;
+          console.error(`❌ [Coinbase] Failed after retries: ${errorMsg}`);
+          return res.status(statusCode).json({
             success: false,
-            error: `Coinbase API error: ${lastCoinbaseErr || 'Unknown error'}`
+            error: `Coinbase API error: ${errorMsg}`,
+            details: isNetworkError ? 'Network connectivity issue - check firewall/DNS/internet connection' : 'API gateway error'
           });
         }
         break;
@@ -1628,10 +2052,145 @@ app.post('/api/market-data/ohlc', async (req, res) => {
       case 'okx':
         // Symbol format: BTC-USDT, ETH-USDT, etc.
         try {
+          // OKX supported intervals: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 12h, 1d, 1w, 1M
+          const OKX_VALID_INTERVALS = [1, 5, 15, 30, 60, 120, 240, 360, 720, 1440, 10080, 43200];
+          
+          // If interval not supported by OKX, fallback to Binance
+          if (!OKX_VALID_INTERVALS.includes(interval)) {
+            console.log(`⚠️ [OKX] Interval ${interval}m not supported, falling back to Binance...`);
+            
+            // Fallback to Binance (same logic as Binance case below)
+            let binanceSuccess = false;
+            let lastBinanceErr = null;
+            
+            // Convert symbol to Binance format if it's hyphenated
+            let binanceSymbol = symbol;
+            if (symbol.includes('-')) {
+              binanceSymbol = symbol.replace(/-/g, '');
+            }
+
+            // Apply per-symbol and global request throttling for proxy stability
+            await waitForSymbolThrottle(binanceSymbol);
+            
+            for (let attempt = 0; attempt < 3; attempt++) {
+              try {
+                console.log(`📡 [Binance] Fetching (OKX fallback): ${binanceSymbol}${attempt > 0 ? ` (attempt ${attempt + 1})` : ''}`);
+                
+                apiResponse = await axios.get('https://api.binance.com/api/v3/klines', {
+                  params: {
+                    symbol: binanceSymbol,
+                    interval: `${interval}m`,
+                    limit: 100
+                  },
+                  headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                    'Accept': 'application/json',
+                    'Accept-Encoding': 'gzip, deflate, br',
+                    'Accept-Language': 'en-US,en;q=0.9',
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache'
+                  },
+                  timeout: 10000,
+                  httpAgent: httpAgent,
+                  httpsAgent: httpsAgent,
+                  rejectUnauthorized: false
+                });
+                
+                let data = apiResponse.data;
+                if (Array.isArray(data)) {
+                  transformedData = data.map(candle => ({
+                    timestamp: candle[0],
+                    open: parseFloat(candle[1]),
+                    high: parseFloat(candle[2]),
+                    low: parseFloat(candle[3]),
+                    close: parseFloat(candle[4]),
+                    volume: parseFloat(candle[7])
+                  }));
+                  binanceSuccess = true;
+                  console.log(`✅ [OKX Fallback] Successfully fetched from Binance for ${symbol}`);
+                  break;
+                }
+              } catch (binanceErr) {
+                lastBinanceErr = binanceErr.message;
+                const status = binanceErr.response?.status;
+                const errCode = binanceErr.code;
+                const isSSLError = errCode === 'EPROTO' || errCode === 'ECONNRESET' || errCode === 'ETIMEDOUT' || errCode === 'ENOTFOUND';
+                const isTimeout = errCode === 'ECONNABORTED' || binanceErr.message?.includes('timeout');
+                const isRetryable = attempt < 2 && (status === 400 || status === 408 || status === 429 || status === 451 || (status && status >= 500) || isSSLError || isTimeout);
+                
+                if (isRetryable) {
+                  const delayMs = Math.pow(2, attempt) * 1000 + ((status === 451 || isSSLError || isTimeout) ? 2000 : 0);
+                  let reason = 'Unknown error';
+                  if (isSSLError) reason = `SSL error [${errCode}]`;
+                  else if (isTimeout) reason = 'Request timeout';
+                  else if (status) reason = `HTTP ${status}`;
+                  
+                  console.warn(`⏳ [Binance Fallback] ${reason}, retrying in ${delayMs}ms...`);
+                  await new Promise(resolve => setTimeout(resolve, delayMs));
+                } else {
+                  let errContext = '';
+                  if (isSSLError) errContext = ` [${errCode}]`;
+                  else if (isTimeout) errContext = ' (timeout)';
+                  else if (status) errContext = ` (${status})`;
+                  
+                  console.error(`❌ Binance API error for ${symbol}${errContext}:`, binanceErr.message);
+                  break;
+                }
+              }
+            }
+            
+            if (!binanceSuccess) {
+              const errorMsg = lastBinanceErr || 'Unknown error';
+              const isNetworkError = errorMsg.includes('ENOTFOUND') || errorMsg.includes('ECONNREFUSED') || errorMsg.includes('timeout');
+              const statusCode = isNetworkError ? 503 : 502;
+              console.error(`❌ [OKX Fallback] Binance fallback failed: ${errorMsg}`);
+              return res.status(statusCode).json({
+                success: false,
+                error: `OKX does not support ${interval}m interval, Binance fallback also failed: ${errorMsg}`,
+                details: isNetworkError ? 'Network connectivity issue - check firewall/DNS/internet connection' : 'API gateway error'
+              });
+            }
+            
+            // Return the fallback data
+            return res.json({
+              success: true,
+              data: transformedData,
+              symbol,
+              exchange: 'binance-fallback',
+              interval,
+              timestamp: new Date().toISOString()
+            });
+          }
+          
+          // Convert Binance format (BTCUSDT) to OKX format (BTC-USDT) if needed
+          let okxSymbol = symbol;
+          if (!symbol.includes('-')) {
+            const base = symbol.replace(/USDT$/, '').replace(/USDC$/, '').replace(/BUSD$/, '');
+            const quote = symbol.match(/(USDT|USDC|BUSD)$/)?.[0] || 'USDT';
+            okxSymbol = `${base}-${quote}`;
+          }
+          
+          let okxInterval = interval;
+          
+          // Convert minutes to OKX bar format
+          const barFormat = okxInterval === 1 ? '1m'
+            : okxInterval === 5 ? '5m'
+            : okxInterval === 15 ? '15m'
+            : okxInterval === 30 ? '30m'
+            : okxInterval === 60 ? '1h'
+            : okxInterval === 120 ? '2h'
+            : okxInterval === 240 ? '4h'
+            : okxInterval === 360 ? '6h'
+            : okxInterval === 720 ? '12h'
+            : okxInterval === 1440 ? '1d'
+            : okxInterval === 10080 ? '1w'
+            : okxInterval === 43200 ? '1M'
+            : '1m';
+          
           apiResponse = await axios.get('https://www.okx.com/api/v5/market/candles', {
             params: {
-              instId: symbol,
-              bar: `${interval}m`,
+              instId: okxSymbol,
+              bar: barFormat,
               limit: 100
             },
             headers: {
@@ -1660,17 +2219,22 @@ app.post('/api/market-data/ohlc', async (req, res) => {
               volume: parseFloat(candle[5])
             }));
           } else {
-            console.error(`❌ OKX API error for ${symbol}: ${apiResponse.data.msg || 'Invalid response format'}`);
+            const errorMsg = apiResponse.data.msg || 'Invalid response format';
+            console.error(`❌ OKX API error for ${okxSymbol} (from ${symbol}): ${errorMsg}`);
             return res.status(400).json({
               success: false,
-              error: apiResponse.data.msg || 'Invalid response from OKX API'
+              error: errorMsg
             });
           }
         } catch (okxErr) {
-          console.error(`❌ OKX API error for ${symbol}:`, okxErr.message);
-          return res.status(400).json({
+          const errorMsg = okxErr.message;
+          const isNetworkError = errorMsg.includes('ENOTFOUND') || errorMsg.includes('ECONNREFUSED') || errorMsg.includes('timeout');
+          const statusCode = isNetworkError ? 503 : 502;
+          console.error(`❌ OKX API error for ${okxSymbol} (from ${symbol}):`, errorMsg);
+          return res.status(statusCode).json({
             success: false,
-            error: `OKX API error: ${okxErr.message}`
+            error: `OKX API error: ${errorMsg}`,
+            details: isNetworkError ? 'Network connectivity issue - check firewall/DNS/internet connection' : 'API gateway error'
           });
         }
         break;
@@ -1690,14 +2254,38 @@ app.post('/api/market-data/ohlc', async (req, res) => {
       });
     }
 
-    console.log(`✅ [${exchange.toUpperCase()}] Successfully fetched ${transformedData.length} candles for ${symbol}`);
+    // 🚀 INCREMENTAL: Filter candles by sinceTimestamp if provided
+    // BUT: Always include last 5 candles to get fresh prices (prevent stale updates)
+    let responseData = transformedData;
+    if (sinceTimestamp) {
+      const candleCountBefore = transformedData.length;
+      
+      // Get last 5 candles (always fresh)
+      const lastFive = transformedData.slice(-5);
+      
+      // Get new candles since threshold
+      const newCandles = transformedData.filter(candle => candle.timestamp > sinceTimestamp);
+      
+      // Merge: new candles + last 5 (deduplicated by timestamp)
+      const mergedMap = new Map();
+      [...newCandles, ...lastFive].forEach(candle => {
+        mergedMap.set(candle.timestamp, candle);
+      });
+      responseData = Array.from(mergedMap.values()).sort((a, b) => a.timestamp - b.timestamp);
+      
+      const candleCountAfter = responseData.length;
+      console.log(`🔄 [Delta Filter] ${candleCountBefore} -> ${candleCountAfter} candles (+${lastFive.length} fresh, threshold: ${new Date(sinceTimestamp).toISOString()})`);
+    }
+
+    console.log(`✅ [${exchange.toUpperCase()}] Successfully fetched ${responseData.length} candles for ${symbol}`);
     
     res.json({
       success: true,
-      data: transformedData,
+      data: responseData,
       symbol,
       exchange,
       interval,
+      isDelta: sinceTimestamp ? true : false,
       timestamp: new Date().toISOString()
     });
   } catch (error) {
@@ -1718,13 +2306,14 @@ app.post('/api/market-data/ohlc', async (req, res) => {
 });
 
 /**
- * Fetch ticker data (current price) from Kraken
+ * Fetch ticker data (current price)
  * POST /api/market-data/ticker
- * Body: { symbol: "XXBTZUSD" }
+ * Body: { symbol: "XXBTZUSD", exchange: "kraken" }
+ * Supported exchanges: kraken, binance, coinbase, okx
  */
 app.post('/api/market-data/ticker', async (req, res) => {
   try {
-    const { symbol } = req.body;
+    const { symbol, exchange = 'kraken' } = req.body;
     
     if (!symbol) {
       return res.status(400).json({
@@ -1733,46 +2322,184 @@ app.post('/api/market-data/ticker', async (req, res) => {
       });
     }
 
-    console.log(`💰 [Proxy] Fetching ticker for ${symbol}`);
+    console.log(`💰 [${exchange.toUpperCase()}] Fetching ticker for ${symbol}`);
 
-    const response = await axios.get('https://api.kraken.com/0/public/Ticker', {
-      params: {
-        pair: symbol
-      },
-      timeout: 10000
-    });
+    let tickerData = null;
+    let response;
 
-    if (response.data.error && response.data.error.length > 0) {
-      return res.status(400).json({
-        success: false,
-        error: response.data.error[0]
-      });
+    switch (exchange.toLowerCase()) {
+      case 'kraken':
+        response = await axios.get('https://api.kraken.com/0/public/Ticker', {
+          params: { pair: symbol },
+          timeout: 10000
+        });
+
+        if (response.data.error && response.data.error.length > 0) {
+          return res.status(400).json({
+            success: false,
+            error: response.data.error[0]
+          });
+        }
+
+        tickerData = Object.values(response.data.result)[0];
+        if (!tickerData) {
+          return res.json({ success: true, data: null });
+        }
+
+        res.json({
+          success: true,
+          data: {
+            symbol,
+            bid: parseFloat(tickerData.b[0]),
+            ask: parseFloat(tickerData.a[0]),
+            lastPrice: parseFloat(tickerData.c[0]),
+            volume: parseFloat(tickerData.v[1])
+          }
+        });
+        break;
+
+      case 'binance':
+        let binanceSymbol = symbol;
+        if (symbol.includes('-')) {
+          binanceSymbol = symbol.replace('-', '');
+          console.log(`🔄 [Binance Ticker] Converting ${symbol} -> ${binanceSymbol}`);
+        }
+        
+        await waitForSymbolThrottle(binanceSymbol);
+        let binanceTickerResponse = null;
+        let lastTickerErr = null;
+        
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            binanceTickerResponse = await throttleRequest('binance', async () => {
+              return await axios.get('https://api.binance.com/api/v3/ticker/24hr', {
+                params: { symbol: binanceSymbol },
+                timeout: 10000,
+                httpAgent,
+                httpsAgent,
+                rejectUnauthorized: false
+              });
+            });
+            break;
+          } catch (tickerErr) {
+            lastTickerErr = tickerErr;
+            const status = tickerErr.response?.status;
+            const errCode = tickerErr.code;
+            const isSSLError = errCode === 'EPROTO' || errCode === 'ECONNRESET' || errCode === 'ETIMEDOUT';
+            const isTimeout = errCode === 'ECONNABORTED' || tickerErr.message?.includes('timeout');
+            const isRetryable = attempt < 2 && (status === 408 || status === 429 || status === 451 || (status && status >= 500) || isSSLError || isTimeout);
+            
+            if (isRetryable) {
+              const delayMs = Math.pow(2, attempt) * 1000 + ((status === 451 || isSSLError || isTimeout) ? 2000 : 0);
+              let reason = 'Error';
+              if (isSSLError) reason = `SSL error [${errCode}]`;
+              else if (isTimeout) reason = 'Timeout';
+              else if (status) reason = `HTTP ${status}`;
+              
+              console.warn(`⏳ [Binance Ticker] ${reason}, retrying in ${delayMs}ms...`);
+              await new Promise(resolve => setTimeout(resolve, delayMs));
+            } else {
+              throw tickerErr;
+            }
+          }
+        }
+        
+        response = binanceTickerResponse;
+        res.json({
+          success: true,
+          data: {
+            symbol: response.data.symbol,
+            bid: parseFloat(response.data.bidPrice),
+            ask: parseFloat(response.data.askPrice),
+            lastPrice: parseFloat(response.data.lastPrice),
+            priceChange: parseFloat(response.data.priceChange),
+            priceChangePercent: parseFloat(response.data.priceChangePercent),
+            volume: parseFloat(response.data.quoteAssetVolume),
+            highPrice: parseFloat(response.data.highPrice),
+            lowPrice: parseFloat(response.data.lowPrice)
+          }
+        });
+        break;
+
+      case 'coinbase':
+        response = await axios.get(`https://api.exchange.coinbase.com/products/${symbol}/ticker`, {
+          timeout: 10000,
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+          }
+        });
+
+        res.json({
+          success: true,
+          data: {
+            symbol,
+            bid: parseFloat(response.data.bid),
+            ask: parseFloat(response.data.ask),
+            lastPrice: parseFloat(response.data.price),
+            volume: parseFloat(response.data.volume)
+          }
+        });
+        break;
+
+      case 'okx':
+        let okxSymbol = symbol;
+        if (!symbol.includes('-')) {
+          const base = symbol.replace(/USDT$/, '').replace(/USDC$/, '').replace(/BUSD$/, '');
+          const quote = symbol.match(/(USDT|USDC|BUSD)$/)?.[0] || 'USDT';
+          okxSymbol = `${base}-${quote}`;
+        }
+        
+        try {
+          response = await axios.get('https://www.okx.com/api/v5/market/ticker', {
+            params: { instId: okxSymbol },
+            timeout: 10000,
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            }
+          });
+
+          if (response.data.code === '0' && response.data.data && response.data.data.length > 0) {
+            const data = response.data.data[0];
+            res.json({
+              success: true,
+              data: {
+                symbol,
+                bid: parseFloat(data.bidPx),
+                ask: parseFloat(data.askPx),
+                lastPrice: parseFloat(data.last),
+                priceChange: parseFloat(data.last) - parseFloat(data.open24h),
+                priceChangePercent: parseFloat(data.ohlk24hChangePercent) * 100,
+                volume: parseFloat(data.vol24h),
+                highPrice: parseFloat(data.high24h),
+                lowPrice: parseFloat(data.low24h)
+              }
+            });
+          } else {
+            console.error(`❌ [OKX] Invalid response for ${okxSymbol}:`, response.data);
+            return res.status(400).json({
+              success: false,
+              error: response.data.msg || `Symbol ${okxSymbol} not found on OKX`
+            });
+          }
+        } catch (okxError) {
+          console.error(`❌ [OKX] Request failed for ${okxSymbol}:`, okxError.message);
+          const status = okxError.response?.status || 400;
+          return res.status(status).json({
+            success: false,
+            error: okxError.response?.data?.msg || okxError.message || `Failed to fetch ${okxSymbol} from OKX`
+          });
+        }
+        break;
+
+      default:
+        return res.status(400).json({
+          success: false,
+          error: `Unsupported exchange: ${exchange}. Supported: kraken, binance, coinbase, okx`
+        });
     }
-
-    const tickerData = Object.values(response.data.result)[0];
-    if (!tickerData) {
-      return res.json({
-        success: true,
-        data: null
-      });
-    }
-
-    console.log(`✅ [Proxy] Got ticker for ${symbol}`);
-
-    res.json({
-      success: true,
-      data: {
-        symbol,
-        bid: parseFloat(tickerData.b[0]),
-        ask: parseFloat(tickerData.a[0]),
-        last: parseFloat(tickerData.c[0]),
-        volume24h: parseFloat(tickerData.v[1])
-      },
-      timestamp: new Date().toISOString()
-    });
   } catch (error) {
-    console.error('❌ [Proxy] Ticker error:', error.message);
-    res.status(500).json({
+    console.error(`❌ [${req.body.exchange}] Ticker error:`, error.message);
+    res.status(error.response?.status || 500).json({
       success: false,
       error: error.message
     });
@@ -1780,35 +2507,18 @@ app.post('/api/market-data/ticker', async (req, res) => {
 });
 
 /**
- * CoinGecko API Proxy
+ * CoinGecko API Proxy - DEPRECATED
  * GET /api/coingecko/*
- * Forwards requests to CoinGecko API without CORS restrictions
+ * Use OKX API instead for better performance and lower traffic
  */
+/*
 app.get('/api/coingecko/*', async (req, res) => {
-  try {
-    const endpoint = req.path.replace('/api/coingecko', '');
-    const fullUrl = `https://api.coingecko.com${endpoint}`;
-    const queryString = new URLSearchParams(req.query).toString();
-    const url = queryString ? `${fullUrl}?${queryString}` : fullUrl;
-    
-    console.log(`📊 [CoinGecko Proxy] GET ${url}`);
-    
-    const response = await axios.get(url, {
-      timeout: 10000,
-      headers: {
-        'User-Agent': 'Crypto-Dashboard'
-      }
-    });
-    
-    res.json(response.data);
-  } catch (error) {
-    console.error('❌ [CoinGecko Proxy] Error:', error.message);
-    res.status(error.response?.status || 500).json({
-      success: false,
-      error: error.message
-    });
-  }
+  res.status(410).json({
+    success: false,
+    error: 'CoinGecko proxy deprecated - migrate to OKX API'
+  });
 });
+*/
 
 /**
  * Kraken API Proxy (GET)
@@ -2152,6 +2862,104 @@ const wsClients = new Set();
 const symbolSubscriptions = new Map(); // symbol -> Set of client IDs
 let priceStreamInterval = null;
 
+// ============================================
+// WEBSOCKET TUNNEL FOR PROXIED BINANCE STREAMS
+// ============================================
+server.on('upgrade', (req, socket, head) => {
+  if (req.url.startsWith('/ws/tunnel')) {
+    const urlParams = new URL(req.url, 'http://localhost').searchParams;
+    const streamName = urlParams.get('stream');
+    
+    if (!streamName) {
+      socket.write('HTTP/1.1 400 Bad Request\r\n\r\nMissing stream parameter');
+      socket.destroy();
+      return;
+    }
+    
+    const binanceWsUrl = `wss://stream.binance.com:9443/ws/${streamName}`;
+    console.log(`🔗 [WebSocket Tunnel] Client requested: ${streamName}`);
+    
+    const wsOptions = {
+      perMessageDeflate: false,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      }
+    };
+    
+    if (wsProxyAgent) {
+      wsOptions.agent = wsProxyAgent;
+      console.log(`🔌 [WebSocket Tunnel] Connecting to Binance through SOCKS5 proxy`);
+    } else {
+      console.log(`⚠️ [WebSocket Tunnel] No proxy agent available, attempting direct connection`);
+    }
+    
+    const binanceWs = new WebSocket(binanceWsUrl, wsOptions);
+    let clientWs = null;
+    let binanceDataReceived = false;
+    
+    binanceWs.on('open', () => {
+      console.log(`✅ [WebSocket Tunnel] Connected to Binance stream: ${streamName}`);
+      
+      const wss2 = new WebSocket.Server({ noServer: true });
+      wss2.handleUpgrade(req, socket, head, (ws) => {
+        clientWs = ws;
+        console.log(`✅ [WebSocket Tunnel] Client connected to local tunnel`);
+        
+        ws.on('message', (data) => {
+          if (binanceWs.readyState === WebSocket.OPEN) {
+            binanceWs.send(data);
+          }
+        });
+        
+        ws.on('close', () => {
+          console.log(`[WebSocket Tunnel] Client disconnected from tunnel`);
+          if (binanceWs.readyState === WebSocket.OPEN) {
+            binanceWs.close();
+          }
+        });
+        
+        ws.on('error', (err) => {
+          console.error(`[WebSocket Tunnel] Client error:`, err.message);
+          if (binanceWs.readyState === WebSocket.OPEN) {
+            binanceWs.close();
+          }
+        });
+      });
+    });
+    
+    binanceWs.on('message', (data) => {
+      binanceDataReceived = true;
+      if (clientWs && clientWs.readyState === WebSocket.OPEN) {
+        clientWs.send(data);
+      }
+    });
+    
+    binanceWs.on('close', () => {
+      if (!binanceDataReceived) {
+        console.warn(`⚠️ [WebSocket Tunnel] Binance socket closed without data - SOCKS5 may not support WebSocket`);
+      } else {
+        console.log(`[WebSocket Tunnel] Binance connection closed`);
+      }
+      if (clientWs && clientWs.readyState === WebSocket.OPEN) {
+        clientWs.close();
+      }
+    });
+    
+    binanceWs.on('error', (err) => {
+      console.error(`❌ [WebSocket Tunnel] Binance error:`, err.message);
+      if (err.message.includes('Socket closed')) {
+        console.warn(`⚠️ [WebSocket Tunnel] SOCKS5 proxy doesn't support WebSocket tunneling`);
+        console.warn(`💡 [WebSocket Tunnel] Using REST API polling fallback`);
+      }
+      if (clientWs && clientWs.readyState === WebSocket.OPEN) {
+        clientWs.close(1011, 'Backend connection failed');
+      }
+    });
+    
+    return;
+  }
+});
+
 wss.on('connection', (ws, req) => {
   const clientId = `client-${Date.now()}-${Math.random()}`;
   wsClients.add(ws);
@@ -2164,6 +2972,7 @@ wss.on('connection', (ws, req) => {
   ws.on('message', (data) => {
     try {
       const message = JSON.parse(data);
+      console.log(`[WebSocket] Message from ${clientId}: type=${message.type}, channel=${message.channel}, pair=${message.pair}`);
       handleWebSocketMessage(ws, message);
     } catch (err) {
       console.error('[WebSocket] Failed to parse message:', err);
@@ -2177,14 +2986,38 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => {
     console.log(`[WebSocket] Client disconnected: ${clientId} (${wsClients.size - 1} remaining)`);
     
-    ws.subscriptions.forEach(symbol => {
-      const subscribers = symbolSubscriptions.get(symbol) || new Set();
-      subscribers.delete(ws);
-      if (subscribers.size === 0) {
-        symbolSubscriptions.delete(symbol);
+    ws.subscriptions.forEach(sub => {
+      const subscribers = symbolSubscriptions.get(sub);
+      if (subscribers) {
+        subscribers.delete(ws);
+        if (subscribers.size === 0) {
+          symbolSubscriptions.delete(sub);
+        }
+      }
+      
+      const forexSubscribers = forexSubscriptions.get(sub);
+      if (forexSubscribers) {
+        forexSubscribers.delete(ws);
+        if (forexSubscribers.size === 0) {
+          forexSubscriptions.delete(sub);
+        }
       }
     });
     
+    if (ws.binanceSubscriptions) {
+      ws.binanceSubscriptions.forEach(subKey => {
+        const symbol = subKey.replace('binance-', '');
+        handleBinanceUnsubscribe(ws, { symbol });
+      });
+    }
+
+    if (ws.coinbaseSubscriptions) {
+      ws.coinbaseSubscriptions.forEach(subKey => {
+        const symbol = subKey.replace('coinbase-', '');
+        handleCoinbaseUnsubscribe(ws, { symbol });
+      });
+    }
+
     wsClients.delete(ws);
   });
 
@@ -2207,6 +3040,18 @@ function handleWebSocketMessage(ws, message) {
     case 'unsubscribe':
       handleUnsubscribe(ws, message);
       break;
+    case 'binance-subscribe':
+      handleBinanceSubscribe(ws, message);
+      break;
+    case 'binance-unsubscribe':
+      handleBinanceUnsubscribe(ws, message);
+      break;
+    case 'coinbase-subscribe':
+      handleCoinbaseSubscribe(ws, message);
+      break;
+    case 'coinbase-unsubscribe':
+      handleCoinbaseUnsubscribe(ws, message);
+      break;
     case 'ping':
       ws.send(JSON.stringify({ type: 'pong', timestamp: Date.now() }));
       break;
@@ -2218,17 +3063,17 @@ function handleWebSocketMessage(ws, message) {
 }
 
 function handleSubscribe(ws, message) {
-  const { channel, symbol } = message;
+  const { channel, symbol, pair, timeframe } = message;
   
-  if (!symbol) {
-    ws.send(JSON.stringify({
-      type: 'error',
-      error: 'Symbol required for subscription'
-    }));
-    return;
-  }
-
   if (channel === 'prices') {
+    if (!symbol) {
+      ws.send(JSON.stringify({
+        type: 'error',
+        error: 'Symbol required for subscription'
+      }));
+      return;
+    }
+
     ws.subscriptions.add(symbol);
     
     if (!symbolSubscriptions.has(symbol)) {
@@ -2246,11 +3091,39 @@ function handleSubscribe(ws, message) {
     }));
 
     startPriceStream();
+  } else if (channel === 'forex') {
+    if (!pair || !timeframe) {
+      console.error('[WebSocket] Forex subscription missing pair or timeframe');
+      ws.send(JSON.stringify({
+        type: 'error',
+        error: 'Pair and timeframe required for forex subscription'
+      }));
+      return;
+    }
+
+    const subKey = `${pair}-${timeframe}`;
+    ws.subscriptions.add(subKey);
+    
+    if (!forexSubscriptions.has(subKey)) {
+      forexSubscriptions.set(subKey, new Set());
+    }
+    forexSubscriptions.get(subKey).add(ws);
+    
+    console.log(`✅ [WebSocket] Client ${ws.clientId} subscribed to forex ${subKey} (${forexSubscriptions.get(subKey).size} total subscribers)`);
+    console.log(`   📊 Active forex subscriptions: ${Array.from(forexSubscriptions.keys()).join(', ')}`);
+    
+    ws.send(JSON.stringify({
+      type: 'subscription',
+      channel: 'forex',
+      pair: pair,
+      timeframe: timeframe,
+      status: 'subscribed'
+    }));
   }
 }
 
 function handleUnsubscribe(ws, message) {
-  const { channel, symbol } = message;
+  const { channel, symbol, pair, timeframe } = message;
   
   if (channel === 'prices' && symbol) {
     ws.subscriptions.delete(symbol);
@@ -2264,7 +3137,310 @@ function handleUnsubscribe(ws, message) {
     }
     
     console.log(`[WebSocket] Client unsubscribed from ${symbol}`);
+  } else if (channel === 'forex' && pair && timeframe) {
+    const subKey = `${pair}-${timeframe}`;
+    ws.subscriptions.delete(subKey);
+    
+    const subscribers = forexSubscriptions.get(subKey);
+    if (subscribers) {
+      subscribers.delete(ws);
+      if (subscribers.size === 0) {
+        forexSubscriptions.delete(subKey);
+      }
+    }
+    
+    console.log(`[WebSocket] Client unsubscribed from forex ${subKey}`);
   }
+}
+
+const binanceConnections = new Map();
+
+function handleBinanceSubscribe(ws, message) {
+  const { symbol } = message;
+  
+  if (!symbol) {
+    ws.send(JSON.stringify({
+      type: 'error',
+      error: 'Symbol required for Binance subscription'
+    }));
+    return;
+  }
+
+  const subKey = `binance-${symbol}`;
+  
+  if (!ws.binanceSubscriptions) {
+    ws.binanceSubscriptions = new Set();
+  }
+  
+  ws.binanceSubscriptions.add(subKey);
+  
+  if (!binanceConnections.has(subKey)) {
+    binanceConnections.set(subKey, { clients: new Set(), ws: null });
+  }
+  
+  binanceConnections.get(subKey).clients.add(ws);
+  
+  console.log(`🔄 [Binance Proxy] Client subscribed to ${symbol} (${binanceConnections.get(subKey).clients.size} clients)`);
+  
+  ws.send(JSON.stringify({
+    type: 'subscription',
+    channel: 'binance',
+    symbol: symbol,
+    status: 'subscribed'
+  }));
+  
+  if (!binanceConnections.get(subKey).ws) {
+    connectToBinanceWebSocket(symbol);
+  }
+}
+
+function handleBinanceUnsubscribe(ws, message) {
+  const { symbol } = message;
+  
+  if (!symbol || !ws.binanceSubscriptions) return;
+  
+  const subKey = `binance-${symbol}`;
+  ws.binanceSubscriptions.delete(subKey);
+  
+  const connection = binanceConnections.get(subKey);
+  if (connection) {
+    connection.clients.delete(ws);
+    
+    if (connection.clients.size === 0) {
+      if (binancePollIntervals.has(subKey)) {
+        clearInterval(binancePollIntervals.get(subKey));
+        binancePollIntervals.delete(subKey);
+      }
+      binanceConnections.delete(subKey);
+      console.log(`🔄 [Binance Proxy] Closed connection for ${symbol} (no clients)`);
+    }
+  }
+}
+
+const coinbaseConnections = new Map();
+const coinbasePollIntervals = new Map();
+
+function handleCoinbaseSubscribe(ws, message) {
+  const { symbol } = message;
+  
+  if (!symbol) {
+    ws.send(JSON.stringify({
+      type: 'error',
+      error: 'Symbol required for Coinbase subscription'
+    }));
+    return;
+  }
+
+  const subKey = `coinbase-${symbol}`;
+  
+  if (!ws.coinbaseSubscriptions) {
+    ws.coinbaseSubscriptions = new Set();
+  }
+  
+  ws.coinbaseSubscriptions.add(subKey);
+  
+  if (!coinbaseConnections.has(subKey)) {
+    coinbaseConnections.set(subKey, { clients: new Set() });
+  }
+  
+  coinbaseConnections.get(subKey).clients.add(ws);
+  
+  console.log(`🔄 [Coinbase Proxy] Client subscribed to ${symbol} (${coinbaseConnections.get(subKey).clients.size} clients)`);
+  
+  ws.send(JSON.stringify({
+    type: 'subscription',
+    channel: 'coinbase',
+    symbol: symbol,
+    status: 'subscribed'
+  }));
+  
+  if (!coinbasePollIntervals.has(subKey)) {
+    connectToCoinbasePolling(symbol);
+  }
+}
+
+function handleCoinbaseUnsubscribe(ws, message) {
+  const { symbol } = message;
+  
+  if (!symbol || !ws.coinbaseSubscriptions) return;
+  
+  const subKey = `coinbase-${symbol}`;
+  ws.coinbaseSubscriptions.delete(subKey);
+  
+  const connection = coinbaseConnections.get(subKey);
+  if (connection) {
+    connection.clients.delete(ws);
+    
+    if (connection.clients.size === 0) {
+      if (coinbasePollIntervals.has(subKey)) {
+        clearInterval(coinbasePollIntervals.get(subKey));
+        coinbasePollIntervals.delete(subKey);
+      }
+      coinbaseConnections.delete(subKey);
+      console.log(`🔄 [Coinbase Proxy] Closed connection for ${symbol} (no clients)`);
+    }
+  }
+}
+
+function connectToCoinbasePolling(symbol) {
+  const subKey = `coinbase-${symbol}`;
+  const connection = coinbaseConnections.get(subKey);
+  
+  if (!connection) return;
+  
+  console.log(`🔌 [Coinbase Proxy] Starting REST polling for ${symbol}...`);
+  
+  const pollInterval = setInterval(async () => {
+    if (!connection || connection.clients.size === 0) {
+      clearInterval(pollInterval);
+      coinbasePollIntervals.delete(subKey);
+      return;
+    }
+    
+    try {
+      const url = `https://api.exchange.coinbase.com/products/${symbol}/ticker`;
+      const response = await throttleRequest('coinbase', async () => {
+        return await axios.get(url, {
+          timeout: 8000,
+          headers: { 'User-Agent': 'Node.js' }
+        });
+      });
+      
+      const data = response.data;
+      const message = JSON.stringify({
+        type: 'coinbase-data',
+        symbol: symbol,
+        data: {
+          price: parseFloat(data.price),
+          volume: parseFloat(data.volume),
+          bid: parseFloat(data.bid),
+          ask: parseFloat(data.ask),
+          time: data.time
+        }
+      });
+      
+      connection.clients.forEach(client => {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(message);
+        }
+      });
+    } catch (err) {
+      console.error(`❌ [Coinbase Proxy] Error fetching ${symbol}:`, err.message);
+    }
+  }, 5000);
+  
+  coinbasePollIntervals.set(subKey, pollInterval);
+}
+
+const binancePollIntervals = new Map();
+
+function connectToBinanceWebSocket(symbol) {
+  let binanceSymbol = symbol;
+  if (symbol.includes('-')) {
+    binanceSymbol = symbol.replace('-', '');
+  }
+  
+  const subKey = `binance-${symbol}`;
+  const connection = binanceConnections.get(subKey);
+  
+  if (!connection) return;
+  
+  console.log(`🔌 [Binance Proxy] Starting REST polling for ${symbol}...`);
+  
+  if (binancePollIntervals.has(subKey)) {
+    clearInterval(binancePollIntervals.get(subKey));
+  }
+  
+  const pollInterval = setInterval(async () => {
+    if (!connection || connection.clients.size === 0) {
+      clearInterval(pollInterval);
+      binancePollIntervals.delete(subKey);
+      return;
+    }
+    
+    try {
+      const url = `https://api.binance.com/api/v3/ticker/24hr?symbol=${binanceSymbol}`;
+      let response = null;
+      let lastErr = null;
+      
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          response = await throttleRequest('binance', async () => {
+            return await axios.get(url, {
+              httpAgent: httpAgent,
+              httpsAgent: httpsAgent,
+              timeout: 8000,
+              rejectUnauthorized: false
+            });
+          });
+          break;
+        } catch (err) {
+          lastErr = err;
+          const status = err.response?.status;
+          const errCode = err.code;
+          const isTimeout = errCode === 'ECONNABORTED' || err.message?.includes('timeout');
+          const isSSLError = errCode === 'EPROTO' || errCode === 'ECONNRESET';
+          
+          if (attempt < 1 && (status === 429 || status === 451 || (status && status >= 500) || isTimeout || isSSLError)) {
+            const delayMs = 500 + ((status === 451 || isTimeout) ? 1000 : 0);
+            let reason = 'Unknown';
+            if (status === 451) reason = '451 (ISP Block)';
+            else if (isTimeout) reason = 'Timeout';
+            else if (status) reason = `HTTP ${status}`;
+            
+            console.warn(`⏳ [Binance Poll] ${reason} for ${symbol}, retrying in ${delayMs}ms (attempt ${attempt + 1}/2)...`);
+            await new Promise(resolve => setTimeout(resolve, delayMs));
+          } else {
+            throw err;
+          }
+        }
+      }
+      
+      const data = response.data;
+      const message = JSON.stringify({
+        type: 'binance-data',
+        symbol: symbol,
+        data: {
+          s: data.symbol,
+          c: parseFloat(data.lastPrice),
+          v: parseFloat(data.volume),
+          h: parseFloat(data.highPrice),
+          l: parseFloat(data.lowPrice),
+          o: parseFloat(data.openPrice),
+          E: data.closeTime,
+          q: parseFloat(data.quoteAssetVolume)
+        }
+      });
+      
+      connection.clients.forEach(client => {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(message);
+        }
+      });
+    } catch (err) {
+      const errorCode = err.code || 'UNKNOWN';
+      const isSSLError = errorCode === 'EPROTO' || errorCode === 'ECONNRESET' || errorCode === 'ETIMEDOUT';
+      const errorDetails = isSSLError ? ` [${errorCode}]` : '';
+      
+      if (isSSLError) {
+        console.error(`🔐 [Binance Proxy] SSL/Network error${errorDetails} fetching ${symbol}:`, err.message);
+      } else {
+        console.error(`❌ [Binance Proxy] Error fetching ${symbol}:`, err.message);
+      }
+      
+      connection.clients.forEach(client => {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(JSON.stringify({
+            type: 'error',
+            error: `Failed to fetch ${symbol}: ${err.message}`
+          }));
+        }
+      });
+    }
+  }, 5000);
+  
+  binancePollIntervals.set(subKey, pollInterval);
+  console.log(`✅ [Binance Proxy] REST polling started for ${symbol} (5s interval)`);
 }
 
 function startPriceStream() {
@@ -2298,6 +3474,76 @@ function stopPriceStream() {
   }
 }
 
+function startForexStream(pairs, timeframe) {
+  if (forexStreamInterval) return;
+  
+  console.log(`[Forex] Starting real-time stream for ${pairs.join(', ')} at ${timeframe}`);
+  
+  forexStreamInterval = setInterval(async () => {
+    if (wsClients.size === 0) {
+      console.log('[Forex] No WebSocket clients connected, continuing stream (clients may subscribe soon)');
+    }
+
+    if (forexSubscriptions.size === 0) {
+      console.log('[Forex] No active subscriptions, waiting for clients...');
+      return;
+    }
+
+    forexSubscriptions.forEach(async (subscribers, subKey) => {
+      const [pair, tf] = subKey.split('-');
+      console.log(`[Forex] Fetching ${pair} @ ${tf} for ${subscribers.size} subscriber(s)`);
+      
+      try {
+        const interval = tf === '1m' ? '1min' : tf === '5m' ? '5min' : '1h';
+        let priceData = await twelvedataService.getHistoricalData(pair, interval, 1);
+        
+        if (!priceData || priceData.length === 0) {
+          priceData = await finnhubService.getHistoricalData(pair, interval, 1);
+        }
+        
+        if (priceData && priceData.length > 0) {
+          const latestCandle = priceData[priceData.length - 1];
+          const candle = {
+            pair: pair,
+            timeframe: tf,
+            open: latestCandle.open,
+            high: latestCandle.high,
+            low: latestCandle.low,
+            close: latestCandle.close,
+            volume: latestCandle.volume || 0,
+            timestamp: latestCandle.timestamp || Date.now(),
+            isClosed: true
+          };
+
+          const message = JSON.stringify({
+            type: 'forex_candle',
+            candle: candle
+          });
+
+          subscribers.forEach(ws => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(message);
+            }
+          });
+          console.log(`[Forex] Sent ${pair} candle (${candle.close}) to ${subscribers.size} client(s)`);
+        } else {
+          console.warn(`[Forex] No data for ${pair} @ ${interval}`);
+        }
+      } catch (err) {
+        console.error(`[Forex] Error fetching ${pair}:`, err.message);
+      }
+    });
+  }, 1000);
+}
+
+function stopForexStream() {
+  if (forexStreamInterval) {
+    clearInterval(forexStreamInterval);
+    forexStreamInterval = null;
+    console.log('[Forex] Real-time stream stopped');
+  }
+}
+
 function generatePriceUpdate(symbol) {
   const basePrice = Math.random() * 50000 + 10000;
   const variation = (Math.random() - 0.5) * 100;
@@ -2322,6 +3568,15 @@ function broadcastSignal(signal) {
   wsClients.forEach(ws => {
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(message);
+    }
+  });
+}
+
+function broadcastToClients(message) {
+  const data = JSON.stringify(message);
+  wsClients.forEach(client => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(data);
     }
   });
 }

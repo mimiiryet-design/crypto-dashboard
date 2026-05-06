@@ -4,7 +4,7 @@ import { PatternRecognitionEngine } from '../ai/PatternRecognitionEngine';
 import { AdvancedSentimentAnalysis } from '../ai/AdvancedSentimentAnalysis';
 import { MarketRegimeDetection } from '../ai/MarketRegimeDetection';
 
-const AITradingSignalsPanel = ({ symbol = 'BTCUSDT', marketData, riskLevel = 'medium' }) => {
+const AITradingSignalsPanel = ({ symbol = 'BTC-USDT', marketData, riskLevel = 'medium' }) => {
   // State for AI components
   const [priceSignals, setPriceSignals] = useState([]);
   const [patternSignals, setPatternSignals] = useState([]);

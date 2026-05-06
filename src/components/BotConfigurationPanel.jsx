@@ -21,7 +21,7 @@ function BotConfigurationPanel({ flexibilityManager, autoTradingBot }) {
     updateConfigurations();
     updateStrategies();
     updateMetrics();
-    const interval = setInterval(updateMetrics, 5000);
+    const interval = setInterval(updateMetrics, 15000);
     return () => clearInterval(interval);
   }, []);
 

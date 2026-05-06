@@ -17,7 +17,7 @@ import { MarketDataService } from '../services/MarketDataService';
 import { TradeHistoryManager } from '../services/TradeHistoryManager';
 import axios from 'axios';
 
-const MLScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT', isRunning: parentIsRunning = false, autoExecute = false }) => {
+const MLScalpTradingPanel = ({ symbol: parentSymbol = 'BTC-USDT', isRunning: parentIsRunning = false, autoExecute = false }) => {
   // ============================================
   // STATE MANAGEMENT
   // ============================================
@@ -120,11 +120,11 @@ const MLScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT', isRunning: pare
     const startAnalysis = async () => {
       analysisIntervalRef.current = setInterval(async () => {
         try {
-          // Fetch latest candles from backend proxy
-          const response = await axios.post('http://localhost:3001/api/market-data/ohlc', {
+          // Fetch latest candles from backend proxy (via Vite dev server)
+          const response = await axios.post('/api/market-data/ohlc', {
             symbol: symbol,
             interval: 1, // 1-minute candles for scalping
-            exchange: 'binance'
+            exchange: 'coinbase'
           }, { timeout: 10000 });
 
           if (!response.data.success || !response.data.data) {

@@ -129,8 +129,9 @@ export class NeuralPricePrediction {
       const volumes = priceData.slice(-20).map(c => c.volume || 0);
       
       // Calculate technical features
-      const priceChange = (closes[closes.length - 1] - closes[0]) / closes[0];
-      const volumeRatio = volumes[volumes.length - 1] / (volumes.reduce((a, b) => a + b) / volumes.length);
+      const priceChange = closes[0] !== 0 ? (closes[closes.length - 1] - closes[0]) / closes[0] : 0;
+      const avgVolume = volumes.reduce((a, b) => a + b) / volumes.length;
+      const volumeRatio = avgVolume !== 0 ? volumes[volumes.length - 1] / avgVolume : 1;
       
       // Simple momentum calculation
       const momentum = closes[closes.length - 1] - closes[closes.length - 2];

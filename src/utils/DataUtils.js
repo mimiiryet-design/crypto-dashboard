@@ -13,7 +13,7 @@
  */
 export const formatCurrency = (value, options = {}) => {
   const {
-    currency = 'USD',
+    currency = 'USDT',
     locale = 'en-US',
     minimumFractionDigits = 2,
     maximumFractionDigits = 2,
@@ -303,18 +303,18 @@ export const normalizeSymbol = (symbol, symbolMap = {}) => {
   if (!symbol) return '';
 
   const defaultSymbolMap = {
-    'bitcoin': 'BTCUSDT',
-    'ethereum': 'ETHUSDT',
-    'dogecoin': 'DOGEUSDT',
-    'doge': 'DOGEUSDT',
-    'shiba': 'SHIBUSDT',
-    'cardano': 'ADAUSDT',
-    'solana': 'SOLUSDT',
-    'ripple': 'XRPUSDT',
-    'binance': 'BNBUSDT',
-    'polygon': 'MATICUSDT',
-    'avalanche': 'AVAXUSDT',
-    'chainlink': 'LINKUSDT'
+    'bitcoin': 'BTC-USDT',
+    'ethereum': 'ETH-USDT',
+    'dogecoin': 'DOGE-USDT',
+    'doge': 'DOGE-USDT',
+    'shiba': 'SHIB-USDT',
+    'cardano': 'ADA-USDT',
+    'solana': 'SOL-USDT',
+    'ripple': 'XRP-USDT',
+    'binance': 'BNB-USDT',
+    'polygon': 'MATIC-USDT',
+    'avalanche': 'AVAX-USDT',
+    'chainlink': 'LINK-USDT'
   };
 
   const combinedMap = { ...defaultSymbolMap, ...symbolMap };

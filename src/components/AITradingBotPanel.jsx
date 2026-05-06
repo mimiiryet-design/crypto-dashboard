@@ -8,7 +8,7 @@ import { PatternRecognitionEngine } from '../ai/PatternRecognitionEngine';
 import { RiskAssessmentAI } from '../ai/RiskAssessmentAI';
 import { AdvancedSentimentAnalysis } from '../ai/AdvancedSentimentAnalysis';
 
-const AITradingBotPanel = ({ symbol = 'BTCUSDT', marketData, isOpen = false, onClose }) => {
+const AITradingBotPanel = ({ symbol = 'BTC-USDT', marketData, isOpen = false, onClose }) => {
   // Trading state
   const [exchanges, setExchanges] = useState([]);
   const [selectedExchange, setSelectedExchange] = useState('');

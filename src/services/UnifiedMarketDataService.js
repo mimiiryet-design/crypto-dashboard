@@ -487,7 +487,8 @@ export class UnifiedMarketDataService {
   startBinanceWebSocket(symbol, provider) {
     if (this.wsConnections.has(symbol)) return;
     
-    const wsUrl = `wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@ticker`;
+    const streamName = `${symbol.toLowerCase()}@ticker`;
+    const wsUrl = `ws://localhost:3001/ws/tunnel?stream=${encodeURIComponent(streamName)}`;
     const ws = new WebSocket(wsUrl);
     
     ws.onopen = () => {

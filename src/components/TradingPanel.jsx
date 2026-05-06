@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { tradingService } from '../services/TradingService';
 import { portfolioManager } from '../services/PortfolioManager';
 
-const TradingPanel = ({ symbol = 'BTCUSDT', currentPrice, onClose }) => {
+const TradingPanel = ({ symbol = 'BTC-USDT', currentPrice, onClose }) => {
   const [activeTab, setActiveTab] = useState('market');
   const [orderType, setOrderType] = useState('market');
   const [side, setSide] = useState('buy');

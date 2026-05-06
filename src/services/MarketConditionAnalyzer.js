@@ -167,15 +167,18 @@ class MarketConditionAnalyzer {
    * Calculate volatility from candles and market data
    */
   calculateVolatility(candles, marketData) {
-    if (!candles || candles.length === 0) {
+    // Ensure candles is an array
+    const candleArray = Array.isArray(candles) ? candles : [];
+    
+    if (!candleArray || candleArray.length === 0) {
       // Use 24h change as fallback
       return Math.abs(marketData.change24h || 0) / 100;
     }
 
     // Calculate standard deviation of returns
     const returns = [];
-    for (let i = 1; i < Math.min(candles.length, 20); i++) {
-      const ret = (candles[i].close - candles[i - 1].close) / candles[i - 1].close;
+    for (let i = 1; i < Math.min(candleArray.length, 20); i++) {
+      const ret = (candleArray[i].close - candleArray[i - 1].close) / candleArray[i - 1].close;
       returns.push(ret);
     }
 
@@ -193,7 +196,10 @@ class MarketConditionAnalyzer {
    * Calculate trend strength
    */
   calculateTrendStrength(candles, technicalData) {
-    if (!candles || candles.length < 5) {
+    // Ensure candles is an array
+    const candleArray = Array.isArray(candles) ? candles : [];
+    
+    if (!candleArray || candleArray.length < 5) {
       return 0.5; // Neutral
     }
 
@@ -220,7 +226,7 @@ class MarketConditionAnalyzer {
     }
 
     // Check price action consistency (higher closes = uptrend strength)
-    const last5Candles = candles.slice(-5);
+    const last5Candles = candleArray.slice(-5);
     const upCount = last5Candles.filter((c, i) => i === 0 || c.close > last5Candles[i - 1].close).length;
     const trendConsistency = upCount / 5;
     strength += trendConsistency * 0.4;

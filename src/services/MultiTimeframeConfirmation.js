@@ -6,6 +6,7 @@
 
 import { TechnicalIndicators } from './TechnicalIndicators';
 import { getCacheRefreshInterval, getSelectedTimeframes } from './MultiTimeframeSettingsProvider';
+import { optimizedMarketDataService } from './OptimizedMarketDataService';
 import axios from 'axios';
 
 const BINANCE_API_BASE = 'https://api.binance.com/api/v3';
@@ -104,10 +105,10 @@ class MultiTimeframeConfirmation {
       const intervalMinutes = this.timeframeToMinutes(interval);
       const normalizedInterval = normalizeIntervalForBinance(intervalMinutes);
       
-      const response = await axios.post('http://localhost:3001/api/market-data/ohlc', {
+      const response = await axios.post('/api/market-data/ohlc', {
         symbol: symbol,
         interval: normalizedInterval,
-        exchange: 'binance'
+        exchange: optimizedMarketDataService.preferredExchange || 'binance'
       }, {
         timeout: API_TIMEOUT_MS
       });
@@ -267,8 +268,8 @@ class MultiTimeframeConfirmation {
    * Get mandatory timeframes that must confirm the signal
    * - 1 timeframe: No confirmation needed (just trade)
    * - 2 timeframes: Both must agree
-   * - 3 timeframes: First + Middle (index 0 + 1) must agree
-   * - 4+ timeframes: Index 1 + Index 2 must agree (middle pair)
+   * - 3+ timeframes: First + Second (fast confirmation pair to avoid lag)
+   * This avoids the lag issue where slower timeframes take too long to confirm
    */
   getMandatoryTimeframes(selectedTimeframes) {
     if (selectedTimeframes.length === 1) {
@@ -277,10 +278,7 @@ class MultiTimeframeConfirmation {
     if (selectedTimeframes.length === 2) {
       return selectedTimeframes;
     }
-    if (selectedTimeframes.length === 3) {
-      return [selectedTimeframes[0], selectedTimeframes[1]];
-    }
-    return [selectedTimeframes[1], selectedTimeframes[2]];
+    return [selectedTimeframes[0], selectedTimeframes[1]];
   }
 
   /**
@@ -323,7 +321,7 @@ class MultiTimeframeConfirmation {
       const disagreed = mandatoryStatuses.filter(s => s.direction !== normalizedDirection);
       return {
         confirmed: false,
-        reason: `Mandatory timeframe(s) disagree: ${disagreed.map(s => `${s.timeframe}=${s.direction}`).join(', ')}`
+        reason: `Mandatory timeframe(s) disagree: ${disagreed.map(s => `${s.timeframe}=${s.direction}`).join(', ')} (expected: ${normalizedDirection})`
       };
     }
 
@@ -362,21 +360,26 @@ class MultiTimeframeConfirmation {
       };
     }
 
-    // Count how many timeframes align with signal direction
-    const alignedCount = Object.values(analyses)
-      .filter(a => a.hasData && a.direction === normalizedDirection)
-      .length;
-    
-    // Calculate alignment score (0-1)
-    const score = selectedTimeframes.length > 0 
-      ? alignedCount / selectedTimeframes.length 
-      : 0;
-
     // Get mandatory timeframes and check confirmation
     const mandatoryTimeframes = this.getMandatoryTimeframes(selectedTimeframes);
     const mandatoryCheck = this.checkMandatoryConfirmation(
       mandatoryTimeframes, analyses, normalizedDirection
     );
+
+    // Count how many mandatory timeframes align with signal direction
+    const mandatoryAlignedCount = mandatoryTimeframes
+      .filter(tf => analyses[tf].hasData && analyses[tf].direction === normalizedDirection)
+      .length;
+    
+    // Calculate alignment score based on mandatory timeframes only (0-1)
+    const score = mandatoryTimeframes.length > 0 
+      ? mandatoryAlignedCount / mandatoryTimeframes.length 
+      : 1.0; // No confirmation needed = perfect score
+
+    // Count all aligned timeframes for logging/debugging
+    const alignedCount = Object.values(analyses)
+      .filter(a => a.hasData && a.direction === normalizedDirection)
+      .length;
 
     return {
       confirmed: mandatoryCheck.confirmed,
@@ -445,21 +448,26 @@ class MultiTimeframeConfirmation {
       }
     }
 
-    // Count how many timeframes align with signal direction
-    const alignedCount = Object.values(analyses)
-      .filter(a => a.hasData && a.direction === normalizedDirection)
-      .length;
-    
-    // Calculate alignment score (0-1)
-    const score = selectedTimeframes.length > 0 
-      ? alignedCount / selectedTimeframes.length 
-      : 0;
-
     // Get mandatory timeframes and check confirmation
     const mandatoryTimeframes = this.getMandatoryTimeframes(selectedTimeframes);
     const mandatoryCheck = this.checkMandatoryConfirmation(
       mandatoryTimeframes, analyses, normalizedDirection
     );
+
+    // Count how many mandatory timeframes align with signal direction
+    const mandatoryAlignedCount = mandatoryTimeframes
+      .filter(tf => analyses[tf].hasData && analyses[tf].direction === normalizedDirection)
+      .length;
+    
+    // Calculate alignment score based on mandatory timeframes only (0-1)
+    const score = mandatoryTimeframes.length > 0 
+      ? mandatoryAlignedCount / mandatoryTimeframes.length 
+      : 1.0; // No confirmation needed = perfect score
+
+    // Count all aligned timeframes for logging/debugging
+    const alignedCount = Object.values(analyses)
+      .filter(a => a.hasData && a.direction === normalizedDirection)
+      .length;
 
     return {
       confirmed: mandatoryCheck.confirmed,
@@ -540,7 +548,7 @@ class MultiTimeframeConfirmation {
       }
     }
 
-    if (cleanedCount > 0 && process.env.DEBUG_CACHE) {
+    if (cleanedCount > 0 && import.meta.env.VITE_DEBUG_CACHE) {
       console.log(`[MultiTimeframeConfirmation] Cleaned up ${cleanedCount} stale timeframe(s)`);
     }
 
@@ -548,6 +556,8 @@ class MultiTimeframeConfirmation {
     this.pruneSymbolCache();
   }
 }
+
+export { MultiTimeframeConfirmation };
 
 export const multiTimeframeConfirmation = new MultiTimeframeConfirmation();
 

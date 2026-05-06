@@ -8,11 +8,13 @@
 
 import { LiveSignalGenerator } from './LiveSignalGenerator';
 import { SignalWeightingEngine } from './SignalWeightingEngine';
+import { SignalGenerator30Second } from './30SecondSignalGenerator';
 
 export class IQCentSignalService {
   constructor() {
     this.signalGenerator = new LiveSignalGenerator();
     this.weighting = new SignalWeightingEngine();
+    this.signalGenerator30s = new SignalGenerator30Second({ debug: false });
     this.signalHistory = [];
     this.maxHistorySize = 100;
     this.executedSignals = new Set();
@@ -25,6 +27,13 @@ export class IQCentSignalService {
       avgConfidence: 0,
       byType: {},
       directionAccuracy: { buy: { wins: 0, total: 0 }, sell: { wins: 0, total: 0 } }
+    };
+    
+    // 30-second specific stats
+    this.stats30s = {
+      totalGenerated: 0,
+      avgConfidence: 0,
+      byDirection: { buy: 0, sell: 0 }
     };
   }
 

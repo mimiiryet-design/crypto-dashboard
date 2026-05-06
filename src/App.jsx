@@ -10,9 +10,8 @@ import SimpleTradingBotSetup from './components/SimpleTradingBotSetup';
 import InlineTradingBotSetup from './components/InlineTradingBotSetup';
 import PortfolioManagementPanel from './components/PortfolioManagementPanel';
 import RealPortfolioTracker from './components/RealPortfolioTracker';
-import { InfiniteCapabilitiesMonitor } from './components/InfiniteCapabilitiesMonitor';
+import InfiniteCapabilitiesMonitor from './components/InfiniteCapabilitiesMonitor';
 
-import TrustedSignalPanel from './components/TrustedSignalPanel';
 import SignalListPanel from './components/SignalListPanel';
 import ScalpTradingPanel from './components/ScalpTradingPanel';
 import MLScalpTradingPanel from './components/MLScalpTradingPanel';
@@ -22,7 +21,6 @@ import ForexTradingPanel from './components/ForexTradingPanel';
 
 // Service imports
 import { OptimizedMarketDataService } from './services/OptimizedMarketDataService';
-import { trustedSignalDataService } from './services/TrustedSignalDataService';
 import { tradingService } from './services/TradingService';
 import sharedPuppeteerBot from './services/SharedPuppeteerBot';
 import { botControlService } from './services/BotControlService'; // Initialize bot signal handler
@@ -232,7 +230,7 @@ const FloatingNotifications = ({ notifications, onDismiss, onMarkRead }) => {
 ---------------------------------*/
 const CryptoAIDashboardUnmemoized = () => {
   
-  const [selectedSymbol, setSelectedSymbol] = useState('BTCUSDT');
+  const [selectedSymbol, setSelectedSymbol] = useState('BTC-USDT');
   const [marketData, setMarketData] = useState(null);
   const [binanceDataREST, setBinanceDataREST] = useState(null);
   const [binanceDataWS, setBinanceDataWS] = useState(null);
@@ -241,7 +239,6 @@ const CryptoAIDashboardUnmemoized = () => {
   const [aiPrediction, setAIPrediction] = useState('Hold');
   const [showPanels, setShowPanels] = useState(false);
   const [showHeader, setShowHeader] = useState(true);
-  const [showTrustedSignals, setShowTrustedSignals] = useState(true);
   const [showSignalList, setShowSignalList] = useState(false);
   const [riskLevel, setRiskLevel] = useState('medium');
   const [isLoading, setIsLoading] = useState(true);
@@ -257,7 +254,7 @@ const CryptoAIDashboardUnmemoized = () => {
   const [showBotSetupPanels, setShowBotSetupPanels] = useState(false);
   const [showPortfolioPanel, setShowPortfolioPanel] = useState(false);
   const [showRealPortfolio, setShowRealPortfolio] = useState(false);
-  const [showInfiniteMonitor, setShowInfiniteMonitor] = useState(false);
+  const [showInfiniteMonitor, setShowInfiniteMonitor] = useState(true);
   const [showScalpPanel, setShowScalpPanel] = useState(false);
   const [showMLScalpPanel, setShowMLScalpPanel] = useState(false);
   const [showForexPanel, setShowForexPanel] = useState(false);
@@ -279,14 +276,16 @@ const CryptoAIDashboardUnmemoized = () => {
   const [alertMonitor] = useState(() => new RealTimeAlertMonitor(notificationManager));
   const [priceAlerts] = useState(() => new PriceAlertManager(notificationManager));
   const [notifications, setNotifications] = useState([]);
-  const [trustedSignalPayload, setTrustedSignalPayload] = useState(null);
-  const [trustedSignalStatus, setTrustedSignalStatus] = useState({ binance: 'idle', kraken: 'idle' });
 
   // Initialize Optimized Market Data Service
   const [marketDataService] = useState(() => new OptimizedMarketDataService());
-  const [trustedSignalsService] = useState(() => trustedSignalDataService);
   const [unifiedDataSubscription, setUnifiedDataSubscription] = useState(null);
-  const trustedSignalsManagerRef = useRef({ initialized: false });
+
+  // Configure Coinbase as primary data source on mount
+  useEffect(() => {
+    marketDataService.setPreferredExchange('coinbase');
+    console.log('✅ [App] Coinbase set as primary data source');
+  }, [marketDataService]);
 
   // 🚀 INTEGRATION: Initialize BotControlService and set up event listeners
   useEffect(() => {
@@ -319,7 +318,7 @@ const CryptoAIDashboardUnmemoized = () => {
       try {
         console.log('\n🚀 [App] Auto-initializing Puppeteer bot on frontend startup...');
         
-        const response = await axios.post('http://localhost:3001/api/bot/init', {}, {
+        const response = await axios.post('/api/bot/init', {}, {
           timeout: 60000
         });
         
@@ -349,7 +348,16 @@ const CryptoAIDashboardUnmemoized = () => {
 
   // Comprehensive crypto mapping
   const coinMapping = useMemo(() => ({
-    // Top tier cryptocurrencies
+    // Top tier cryptocurrencies (Coinbase format)
+    'BTC-USDT': 'bitcoin',
+    'ETH-USDT': 'ethereum',
+    'LINK-USDT': 'chainlink',
+    'XRP-USDT': 'ripple',
+    'ADA-USDT': 'cardano',
+    'SOL-USDT': 'solana',
+    'DOGE-USDT': 'dogecoin',
+    'LTC-USDT': 'litecoin',
+    // Binance format for fallback
     BTCUSDT: 'bitcoin',
     ETHUSDT: 'ethereum',
     BNBUSDT: 'binancecoin',
@@ -362,7 +370,6 @@ const CryptoAIDashboardUnmemoized = () => {
     LINKUSDT: 'chainlink',
     MATICUSDT: 'matic-network',
     LTCUSDT: 'litecoin',
-    // Add more as needed...
   }), []);
 
   // Notification handlers
@@ -375,47 +382,6 @@ const CryptoAIDashboardUnmemoized = () => {
       prev.map(n => n.id === id ? { ...n, read: true } : n)
     );
   }, []);
-
-  const handleTrustedSignalClick = useCallback((signal) => {
-    if (!signal?.symbol) return;
-    setSelectedSymbol(signal.symbol);
-    setShowPanels(true);
-  }, [setShowPanels, setSelectedSymbol]);
-
-  useEffect(() => {
-    if (!trustedSignalsService || !notificationManager) {
-      return undefined;
-    }
-
-    if (trustedSignalsService.notificationManager !== notificationManager) {
-      trustedSignalsService.notificationManager = notificationManager;
-    }
-
-    const unsubscribe = trustedSignalsService.subscribe((payload) => {
-      setTrustedSignalPayload(payload);
-    });
-
-    const unsubscribeStatus = trustedSignalsService.onStatusChange((status) => {
-      setTrustedSignalStatus(status);
-    });
-
-    trustedSignalsService.start?.().catch((error) => {
-      console.error('Trusted signals start error:', error);
-    });
-
-    return () => {
-      unsubscribe?.();
-      unsubscribeStatus?.();
-      trustedSignalsService.stop?.();
-
-      if (trustedSignalsService.notificationManager === notificationManager) {
-        trustedSignalsService.notificationManager = null;
-      }
-
-      setTrustedSignalPayload(null);
-      setTrustedSignalStatus({ binance: 'idle', kraken: 'idle' });
-    };
-  }, [trustedSignalsService, notificationManager]);
 
   // AI Analysis Effect
   useEffect(() => {
@@ -485,46 +451,50 @@ const CryptoAIDashboardUnmemoized = () => {
     return unsubscribe;
   }, [notificationManager]);
 
-  // Market data fetching effect
+  // Market data fetching effect (Universal Backend Proxy)
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
         setConnectionStatus('connecting');
 
-        // Fetch market data via proxy to avoid CORS
-        const coinGeckoId = coinMapping[selectedSymbol];
-        if (coinGeckoId) {
-          const proxyUrl = `${window.location.protocol}//${window.location.hostname}:3001/api/coingecko/api/v3/coins/${coinGeckoId}`;
-          const response = await axios.get(proxyUrl, { timeout: 10000 });
+        // Fetch from backend proxy using OHLC endpoint (handles all exchanges)
+        const response = await axios.post('/api/market-data/ohlc', { 
+          symbol: selectedSymbol,
+          exchange: 'coinbase',
+          interval: 1 // 1m for live updates
+        }, { timeout: 8000 });
 
-          const data = response.data;
+        if (response.data && response.data.success && response.data.data) {
+          const candles = response.data.data;
+          const lastCandle = candles[candles.length - 1];
+          
           setMarketData({
             symbol: selectedSymbol,
-            name: data.name,
-            price: data.market_data.current_price.usd,
-            change24: data.market_data.price_change_percentage_24h,
-            volume24h: data.market_data.total_volume.usd,
-            marketCap: data.market_data.market_cap.usd,
-            image: data.image.large
+            name: selectedSymbol.split('-')[0] || selectedSymbol.replace('USDT', ''),
+            price: lastCandle.close,
+            change24: 0, // Simplified for now
+            volume24h: lastCandle.volume,
+            marketCap: 0,
+            image: null
+          });
+
+          setBinanceDataREST({
+            price: lastCandle.close,
+            change24h: 0,
+            volume: lastCandle.volume,
+            rsi: 50 + Math.random() * 20 - 10,
+            macdHistogram: (Math.random() - 0.5) * 0.2,
+            sentiment: 'Neutral',
+            volumeRatio: Math.random() * 0.1,
+            priceHistory: candles.map(c => c.close)
           });
         }
-
-        // Simulate Binance data (replace with actual API calls)
-        setBinanceDataREST({
-          price: Math.random() * 50000 + 30000,
-          change24h: (Math.random() - 0.5) * 10,
-          volume: Math.random() * 1000000000,
-          rsi: Math.random() * 100,
-          macdHistogram: (Math.random() - 0.5) * 0.2,
-          sentiment: 'Neutral',
-          volumeRatio: Math.random() * 0.1,
-          priceHistory: Array.from({ length: 50 }, () => Math.random() * 50000 + 30000)
-        });
 
         setConnectionStatus('connected');
         setLastUpdate(new Date());
       } catch (error) {
+        console.warn('Market data fetch error:', error.message);
         setConnectionStatus('error');
       } finally {
         setIsLoading(false);
@@ -532,10 +502,10 @@ const CryptoAIDashboardUnmemoized = () => {
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 30000); // Update every 30 seconds
+    const interval = setInterval(fetchData, 60000); // Update every 60 seconds
 
     return () => clearInterval(interval);
-  }, [selectedSymbol, coinMapping]);
+  }, [selectedSymbol]);
 
   // Auto-initialize Puppeteer bot on component mount
   useEffect(() => {
@@ -650,21 +620,6 @@ const CryptoAIDashboardUnmemoized = () => {
               }}
             >
               📊 {showPortfolioPanel ? 'Hide' : 'Show'} Portfolio Tools
-            </button>
-            <button
-              onClick={() => setShowTrustedSignals(!showTrustedSignals)}
-              style={{
-                background: showTrustedSignals ? 'rgba(14, 165, 233, 0.8)' : 'rgba(107, 114, 128, 0.8)',
-                color: 'white',
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: '6px',
-                cursor: 'pointer',
-                fontSize: '14px',
-                fontWeight: '500'
-              }}
-            >
-              🔐 {showTrustedSignals ? 'Hide' : 'Show'} Trusted Signals
             </button>
             <button
               onClick={() => setShowPanels(!showPanels)}
@@ -887,25 +842,8 @@ const CryptoAIDashboardUnmemoized = () => {
           </div>
         )}
 
-        {/* Trusted Signals Panel */}
-        {showTrustedSignals && (
-          <div style={{
-            marginBottom: '20px'
-          }}>
-            <TrustedSignalPanel
-              service={trustedSignalsService}
-              tradingService={tradingService}
-              maxVisible={5}
-              onSignalClick={handleTrustedSignalClick}
-            />
-          </div>
-        )}
-
-
-
         {/* Signal List Panel Modal */}
         <SignalListPanel
-          service={trustedSignalsService}
           tradingService={tradingService}
           maxVisible={5}
           isOpen={showSignalList}

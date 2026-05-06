@@ -6,17 +6,34 @@ import {
   getAvailableTimeframes,
   getAvailableProfiles,
   getSelectedProfile,
-  setSelectedProfile
+  setSelectedProfile,
+  getADXSettings,
+  setADXSettings
 } from '../services/MultiTimeframeSettingsProvider';
 
+const loadInitialSettings = () => {
+  try {
+    return getSettings();
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+};
+
+const loadInitialADXSettings = () => {
+  try {
+    return getADXSettings();
+  } catch {
+    return DEFAULT_SETTINGS.adxSettings;
+  }
+};
+
 export function MultiTimeframeSettings() {
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState(loadInitialSettings);
   const [saved, setSaved] = useState(false);
-  const [selectedProfile, setSelectedProfileState] = useState('SCALP');
+  const [selectedProfile, setSelectedProfileState] = useState(getSelectedProfile);
+  const [adxSettings, setAdxSettingsState] = useState(loadInitialADXSettings);
 
   useEffect(() => {
-    const loadedSettings = getSettings();
-    setSettings(loadedSettings);
     const profile = getSelectedProfile();
     setSelectedProfileState(profile);
   }, []);
@@ -72,6 +89,14 @@ export function MultiTimeframeSettings() {
   const resetSettings = () => {
     setSettings(DEFAULT_SETTINGS);
     saveMultiTimeframeSettings(DEFAULT_SETTINGS);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  const handleADXSettingChange = (key, value) => {
+    const newAdxSettings = { ...adxSettings, [key]: value };
+    setAdxSettingsState(newAdxSettings);
+    setADXSettings(newAdxSettings);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -429,6 +454,153 @@ export function MultiTimeframeSettings() {
           }}>
             ℹ️ Select which timeframes to use for confirmation. Requires at least one timeframe.
           </p>
+        </div>
+      </div>
+
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+        padding: '12px',
+        background: 'rgba(99, 102, 241, 0.1)',
+        borderRadius: '6px',
+        border: '1px solid rgba(99, 102, 241, 0.3)'
+      }}>
+        <div style={{
+          fontSize: '12px',
+          fontWeight: '600',
+          color: '#cbd5f0'
+        }}>
+          ⚡ Early ADX Breakout Settings
+        </div>
+        <p style={{
+          margin: '0 0 8px 0',
+          fontSize: '11px',
+          color: '#94a3b8',
+          fontStyle: 'italic'
+        }}>
+          Catch trends 5-10 candles earlier by firing when ADX enters a range while rising, then resetting on pullback.
+        </p>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '8px 0'
+        }}>
+          <input
+            type="checkbox"
+            checked={adxSettings.enableEarlyADX}
+            onChange={(e) => handleADXSettingChange('enableEarlyADX', e.target.checked)}
+            style={{
+              width: '16px',
+              height: '16px',
+              cursor: 'pointer'
+            }}
+          />
+          <label style={{
+            flex: 1,
+            fontSize: '11px',
+            color: '#cbd5f0',
+            cursor: 'pointer'
+          }}>
+            Enable Early ADX Detection
+          </label>
+          <span style={{
+            fontSize: '11px',
+            color: adxSettings.enableEarlyADX ? '#4ade80' : '#94a3b8',
+            fontWeight: '600'
+          }}>
+            {adxSettings.enableEarlyADX ? '✓ ON' : '○ OFF'}
+          </span>
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '12px',
+          marginTop: '8px'
+        }}>
+          <div>
+            <label style={{
+              display: 'block',
+              fontSize: '10px',
+              color: '#94a3b8',
+              marginBottom: '6px',
+              fontWeight: '600'
+            }}>
+              Early ADX Threshold (Start Looking)
+            </label>
+            <input
+              type="range"
+              min="15"
+              max="35"
+              value={adxSettings.earlyADXThreshold}
+              onChange={(e) => handleADXSettingChange('earlyADXThreshold', parseInt(e.target.value))}
+              style={{
+                width: '100%',
+                height: '6px',
+                borderRadius: '3px',
+                background: 'rgba(99, 102, 241, 0.2)',
+                outline: 'none',
+                cursor: 'pointer'
+              }}
+            />
+            <div style={{
+              fontSize: '11px',
+              color: '#60a5fa',
+              fontWeight: '600',
+              marginTop: '4px'
+            }}>
+              {adxSettings.earlyADXThreshold}
+            </div>
+          </div>
+
+          <div>
+            <label style={{
+              display: 'block',
+              fontSize: '10px',
+              color: '#94a3b8',
+              marginBottom: '6px',
+              fontWeight: '600'
+            }}>
+              ADX Upper Bound (Stop at)
+            </label>
+            <input
+              type="range"
+              min="35"
+              max="60"
+              value={adxSettings.adxUpperBound}
+              onChange={(e) => handleADXSettingChange('adxUpperBound', parseInt(e.target.value))}
+              style={{
+                width: '100%',
+                height: '6px',
+                borderRadius: '3px',
+                background: 'rgba(99, 102, 241, 0.2)',
+                outline: 'none',
+                cursor: 'pointer'
+              }}
+            />
+            <div style={{
+              fontSize: '11px',
+              color: '#60a5fa',
+              fontWeight: '600',
+              marginTop: '4px'
+            }}>
+              {adxSettings.adxUpperBound}
+            </div>
+          </div>
+        </div>
+
+        <div style={{
+          fontSize: '9px',
+          color: '#64748b',
+          padding: '8px',
+          background: 'rgba(71, 85, 105, 0.2)',
+          borderRadius: '4px',
+          marginTop: '4px'
+        }}>
+          💡 <strong>Range:</strong> ADX between {adxSettings.earlyADXThreshold}-{adxSettings.adxUpperBound} while rising → Signal fires once, then resets on pullback
         </div>
       </div>
 

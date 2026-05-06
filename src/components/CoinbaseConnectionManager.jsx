@@ -156,7 +156,7 @@ const CoinbaseConnectionManager = ({ onConnectionChange, onBalanceUpdate }) => {
   const formatCurrency = (value) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'USDT',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }).format(value);

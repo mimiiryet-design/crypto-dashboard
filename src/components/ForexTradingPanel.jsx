@@ -3,6 +3,7 @@ import { ForexScalpSignals } from '../services/ForexScalpSignals';
 import { ForexMarketDataService } from '../services/ForexMarketDataService';
 import { EconomicCalendarService } from '../services/EconomicCalendarService';
 import { VolatilityDetectionService } from '../services/VolatilityDetectionService';
+import { UniversalMarketAnalysisEngine } from '../services/UniversalMarketAnalysisEngine';
 import axios from 'axios';
 
 const ForexTradingPanel = ({ 
@@ -36,32 +37,27 @@ const ForexTradingPanel = ({
 
   const [settings, setSettings] = useState({
     confidenceThreshold: 0.65,
-    minConfidenceWithoutConfirmation: 0.70,
-    refreshInterval: 8000,
-    orderSize: 300,
-    autoExecute: true,
-    maxSignalsPerType: 1,
-    enableAutoTrading: false,
-    enableScalpMode: true,
-    volumeSurgeMultiplier: 1.3,
-    partialProfitEnabled: true,
-    partialProfitLevel: 0.004,
-    candleConfirmationCount: 0,
     accountEquity: 1000,
     riskPercentage: 2,
-    useDynamicPositionSizing: true,
-    maxOrderSize: 1000,
-    minOrderSize: 50,
     bidAskSpreadPips: 2,
-    slippagePips: 1
+    slippagePips: 1,
+    candleConfirmationCount: 0,
+    enableScalpMode: true,
+    maxSignalsPerType: 1
   });
 
   const [showSettings, setShowSettings] = useState(false);
   const [availablePairs, setAvailablePairs] = useState([]);
   const [pairSearch, setPairSearch] = useState('');
   const [showPairSelector, setShowPairSelector] = useState(false);
+  const [binaryModeActive, setBinaryModeActive] = useState(localStorage.getItem('forexBinaryMode') === 'true');
+  const [selectedBinaryStrategies, setSelectedBinaryStrategies] = useState(() => {
+    const stored = localStorage.getItem('forexSelectedBinaryStrategies');
+    return stored ? JSON.parse(stored) : ['RSI_STOCHASTIC'];
+  });
 
   const scalpSignalsRef = useRef(new ForexScalpSignals({ maxSignalsPerType: 1 }));
+  const analysisEngineRef = useRef(new UniversalMarketAnalysisEngine());
   const marketDataRef = useRef(new ForexMarketDataService({ backendUrl }));
   const calendarRef = useRef(new EconomicCalendarService());
   const volatilityDetectorRef = useRef(new VolatilityDetectionService());
@@ -71,10 +67,36 @@ const ForexTradingPanel = ({
   const pairVolatilityRef = useRef(new Map());
   const dynamicIntervalRef = useRef(15000);
   const recentTradesRef = useRef([]);
+  const realtimeWsRef = useRef(null);
+  const priceDataMapRef = useRef({});
 
   useEffect(() => {
     scalpSignalsRef.current.maxSignalsPerType = settings.maxSignalsPerType;
   }, [settings.maxSignalsPerType]);
+
+  useEffect(() => {
+    if (binaryModeActive) {
+      localStorage.setItem('forexBinaryMode', 'true');
+      localStorage.setItem('forexSelectedBinaryStrategies', JSON.stringify(selectedBinaryStrategies));
+      const strategyMode = selectedBinaryStrategies.length === 2 ? 'BOTH' : selectedBinaryStrategies[0];
+      localStorage.setItem('binaryStrategy', strategyMode);
+      setSettings(prev => ({
+        ...prev,
+        confidenceThreshold: 0.70,
+        candleConfirmationCount: 0,
+        enableScalpMode: false
+      }));
+      console.log(`✅ [ForexTradingPanel] Binary mode: ${strategyMode}`);
+    } else {
+      localStorage.setItem('forexBinaryMode', 'false');
+      setSettings(prev => ({
+        ...prev,
+        confidenceThreshold: 0.65,
+        enableScalpMode: true
+      }));
+      console.log('❌ [ForexTradingPanel] Scalp mode');
+    }
+  }, [binaryModeActive, selectedBinaryStrategies]);
 
   useEffect(() => {
     setBotStatus('ready');
@@ -138,7 +160,97 @@ const ForexTradingPanel = ({
     }
   }, [showPairSelector]);
 
+  const setupForexWebSocketListener = useCallback((pairs) => {
+    if (typeof window === 'undefined') return;
 
+    try {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const hostname = window.location.hostname === '127.0.0.1' ? 'localhost' : window.location.hostname;
+      const ws = new WebSocket(`${protocol}//${hostname}:3001`);
+
+      ws.onopen = () => {
+        console.log('✅ [ForexTradingPanel] WebSocket connected for real-time updates');
+        pairs.forEach(pair => {
+          ws.send(JSON.stringify({
+            type: 'subscribe',
+            channel: 'forex',
+            pair: pair,
+            timeframe: '1m'
+          }));
+        });
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          
+          if (message.type === 'forex_candle') {
+            const { candle } = message;
+            
+            if (candle && candle.pair) {
+              const { pair, timeframe, open, high, low, close, volume, timestamp, isClosed } = candle;
+              
+              priceDataMapRef.current[pair] = priceDataMapRef.current[pair] || {};
+              priceDataMapRef.current[pair][timeframe] = priceDataMapRef.current[pair][timeframe] || [];
+              
+              const newCandle = {
+                timestamp,
+                open,
+                high,
+                low,
+                close,
+                volume,
+                time: timestamp,
+                isClosed
+              };
+
+              priceDataMapRef.current[pair][timeframe] = [...priceDataMapRef.current[pair][timeframe], newCandle].slice(-200);
+              setCurrentPrices(prev => ({
+                ...prev,
+                [pair]: close
+              }));
+
+              console.log(`⚡ [ForexTradingPanel] ${pair} @ ${timeframe}: ${close.toFixed(5)}`);
+            }
+          }
+        } catch (err) {
+          console.error('[ForexTradingPanel] WebSocket message parse error:', err);
+        }
+      };
+
+      ws.onerror = (error) => {
+        console.error('[ForexTradingPanel] WebSocket error:', error);
+      };
+
+      ws.onclose = () => {
+        console.warn('[ForexTradingPanel] WebSocket closed, falling back to polling');
+      };
+
+      return ws;
+    } catch (err) {
+      console.warn('[ForexTradingPanel] Could not setup WebSocket listener:', err.message);
+      return null;
+    }
+  }, []);
+
+  const setupForexRealtimeStream = useCallback(async () => {
+    try {
+      console.log(`⚡ [ForexTradingPanel] Subscribing to real-time Forex streams for: ${selectedPairs.join(', ')}`);
+      
+      const response = await axios.post(`${backendUrl}/api/forex/subscribe-realtime`, {
+        pairs: selectedPairs,
+        timeframe: '1m'
+      });
+
+      console.log(`✅ [ForexTradingPanel] Real-time streams subscribed:`, response.data);
+
+      const ws = setupForexWebSocketListener(selectedPairs);
+      return { success: ws !== null, ws };
+    } catch (err) {
+      console.warn(`⚠️ [ForexTradingPanel] Could not enable real-time streams: ${err.message}`);
+      return { success: false, ws: null };
+    }
+  }, [selectedPairs, backendUrl, setupForexWebSocketListener]);
 
   useEffect(() => {
     if (!isRunning || selectedPairs.length === 0) {
@@ -146,9 +258,10 @@ const ForexTradingPanel = ({
       return;
     }
 
-    console.log('▶️  [ForexTradingPanel] Starting polling trading loop for pairs:', selectedPairs);
+    console.log('▶️  [ForexTradingPanel] Starting trading loop for pairs:', selectedPairs);
     let isProcessing = false;
     let timeoutId = null;
+    let wsConnected = false;
     
     const runTradingCycle = async () => {
       if (isProcessing) {
@@ -161,16 +274,23 @@ const ForexTradingPanel = ({
       let totalVolatilityTier = 0;
       let volatilityAnalysisCount = 0;
       try {
-        console.log(`\n🔄 [ForexTradingPanel] Starting trading cycle at ${new Date().toLocaleTimeString()} - Processing ${selectedPairs.length} pairs`);
+        console.log(`\n🔄 [ForexTradingPanel] Starting trading cycle at ${new Date().toLocaleTimeString()} - Processing ${selectedPairs.length} pairs (WebSocket: ${wsConnected ? '✅' : '❌ polling'})`);
         
-        const pairDataFetch = selectedPairs.map(pair => 
-          marketDataRef.current.getHistoricalData(pair, '1m', 100)
-            .then(priceData => ({ pair, priceData }))
-            .catch(err => {
-              console.error(`❌ [ForexTradingPanel] Error fetching ${pair}:`, err.message);
-              return { pair, priceData: null };
-            })
-        );
+        const pairDataFetch = selectedPairs.map(pair => {
+          return Promise.resolve().then(() => {
+            const wsData = priceDataMapRef.current[pair]?.['1m'];
+            if (wsData && wsData.length >= 50) {
+              console.log(`   ⚡ [WebSocket] ${pair}: Using ${wsData.length} candles from real-time stream`);
+              return { pair, priceData: wsData };
+            }
+            return marketDataRef.current.getHistoricalData(pair, '1m', 100)
+              .then(priceData => ({ pair, priceData }))
+              .catch(err => {
+                console.error(`❌ [ForexTradingPanel] Error fetching ${pair}:`, err.message);
+                return { pair, priceData: null };
+              });
+          });
+        });
         
         const allPairData = await Promise.all(pairDataFetch);
         
@@ -227,34 +347,68 @@ const ForexTradingPanel = ({
           lastProcessedCandleRef.current.set(pair, { candleTime: latestCandleTime, processTime: now });
           setCurrentPrices(prev => ({ ...prev, [pair]: latestPrice }));
 
-          const newSignals = scalpSignalsRef.current.generateAllSignals(priceData, pair);
-          cycleStats.totalRawSignals += newSignals.length;
-          
           const detectedTimeframe = priceData.length >= 2 ? 
             (priceData[1].time - priceData[0].time === 60000 ? '1m' : '5m') : '5m';
+
+          let newSignals = [];
+          let binarySignal = null;
+
+          if (binaryModeActive && priceData.length >= 50) {
+            try {
+              const binaryAnalysis = analysisEngineRef.current.analyzeBinarySignal(priceData, detectedTimeframe);
+              if (binaryAnalysis.signal) {
+                const confidenceValue = typeof binaryAnalysis.confidence === 'string' 
+                  ? parseFloat(binaryAnalysis.confidence) / 100 
+                  : binaryAnalysis.confidence;
+                
+                binarySignal = {
+                  type: 'binary_signal',
+                  direction: binaryAnalysis.signal,
+                  confidence: confidenceValue,
+                  strength: binaryAnalysis.strength,
+                  reasoning: binaryAnalysis.reasoning,
+                  strategy: binaryAnalysis.strategy,
+                  pair,
+                  priceAtSignal: latestPrice,
+                  isBinarySignal: true,
+                  id: `binary_signal-${pair}-${binaryAnalysis.signal}-${Date.now()}`
+                };
+                console.log(`   🔀 [BinarySignal] ${pair}: ${binaryAnalysis.signal} @ ${(confidenceValue * 100).toFixed(0)}% (${binaryAnalysis.strategy})`);
+              }
+            } catch (e) {
+              console.error(`   ⚠️  [BinarySignal Error] ${pair}:`, e.message);
+            }
+          } else {
+            newSignals = scalpSignalsRef.current.generateAllSignals(priceData, pair);
+          }
           
-          if (newSignals.length === 0) {
+          cycleStats.totalRawSignals += newSignals.length + (binarySignal ? 1 : 0);
+          
+          if (binaryModeActive && binarySignal) {
+            console.log(`   ├─ Generated 1 binary signal: ${binarySignal.strategy} (${binarySignal.direction} @ ${(binarySignal.confidence * 100).toFixed(0)}%)`);
+          } else if (newSignals.length === 0) {
             console.log(`   ├─ Generated 0 signals (no indicator conditions met)`);
           } else {
             console.log(`   ├─ Generated ${newSignals.length} raw signals:`);
             newSignals.forEach(s => console.log(`   │  - ${s.type} (${s.direction}, ${(s.confidence*100).toFixed(0)}% confidence)`));
           }
           
-          if (newSignals.length > 0) {
-            cycleStats.pairsWithSignals++;
+          if (newSignals.length > 0 || (binaryModeActive && binarySignal)) {
+            if (newSignals.length > 0) cycleStats.pairsWithSignals++;
             
             // Stage 1: Confidence threshold filter
-            const afterConfidenceFilter = newSignals.filter(s => s.confidence >= settings.confidenceThreshold);
-            console.log(`   ├─ After confidence threshold (${(settings.confidenceThreshold * 100).toFixed(0)}%): ${afterConfidenceFilter.length}/${newSignals.length}`);
+            let candidateSignals = binaryModeActive && binarySignal ? [binarySignal] : newSignals;
+            const afterConfidenceFilter = candidateSignals.filter(s => s.confidence >= settings.confidenceThreshold);
+            console.log(`   ├─ After confidence threshold (${(settings.confidenceThreshold * 100).toFixed(0)}%): ${afterConfidenceFilter.length}/${candidateSignals.length}`);
             
             if (afterConfidenceFilter.length === 0) {
               console.log(`   │  (signals were too weak: ${newSignals.map(s => `${s.type}@${(s.confidence*100).toFixed(0)}%`).join(', ')})`);
             }
             
-            // Stage 2: Quality check (skip for 1-minute)
+            // Stage 2: Quality check (skip for 1-minute and binary signals)
             const afterQualityFilter = detectedTimeframe === '1m' ? 
               afterConfidenceFilter : 
-              afterConfidenceFilter.filter(s => isHighQualityScalpSignal(s));
+              afterConfidenceFilter.filter(s => s.isBinarySignal || isHighQualityScalpSignal(s));
             console.log(`   ├─ After quality check: ${afterQualityFilter.length}/${afterConfidenceFilter.length}${detectedTimeframe === '1m' ? ' (skipped for 1m)' : ''}`);
             
             // Stage 2.5: Spread filter (1-minute only)
@@ -286,6 +440,11 @@ const ForexTradingPanel = ({
             
             // Stage 3: Candle confirmation (2+ consecutive candles confirming direction)
             filteredSignals = filteredSignals.filter(s => {
+              if (s.isBinarySignal) {
+                console.log(`   │  Skipped confirmation check for ${s.type} (binary signal, uses indicator confirmation)`);
+                return true;
+              }
+              
               const reversalPatterns = ['pin_bar', 'engulfing', 'bollinger_lower', 'bollinger_upper', 'adx_breakout'];
               const isReversalPattern = reversalPatterns.includes(s.type);
               const isIsolated = (s.confirmationCount || 0) === 0;
@@ -395,15 +554,37 @@ const ForexTradingPanel = ({
       }
     };
 
+    const initWebSocket = async () => {
+      const result = await setupForexRealtimeStream();
+      wsConnected = result.success;
+      realtimeWsRef.current = result.ws;
+    };
+
+    initWebSocket().catch(err => {
+      console.warn('[ForexTradingPanel] WebSocket initialization failed, will use polling:', err.message);
+    });
+
     // Start with initial polling interval (will be overridden by first cycle's dynamic calculation)
     const initialInterval = dynamicIntervalRef.current || settings.refreshInterval || 15000;
     timeoutId = setTimeout(runTradingCycle, initialInterval);
 
     return () => {
-      console.log('⏹️  [ForexTradingPanel] Stopping polling trading loop');
+      console.log('⏹️  [ForexTradingPanel] Stopping trading loop');
       if (timeoutId) clearTimeout(timeoutId);
+      if (realtimeWsRef.current) {
+        selectedPairs.forEach(pair => {
+          realtimeWsRef.current.send(JSON.stringify({
+            type: 'unsubscribe',
+            channel: 'forex',
+            pair: pair,
+            timeframe: '1m'
+          }));
+        });
+        realtimeWsRef.current.close();
+        realtimeWsRef.current = null;
+      }
     };
-  }, [isRunning, selectedPairs, settings.refreshInterval, settings.autoExecute, settings.confidenceThreshold, settings.candleConfirmationCount, settings.accountEquity, settings.riskPercentage, settings.useDynamicPositionSizing]);
+  }, [isRunning, selectedPairs, settings.refreshInterval, settings.autoExecute, settings.confidenceThreshold, settings.candleConfirmationCount, settings.accountEquity, settings.riskPercentage, settings.useDynamicPositionSizing, setupForexRealtimeStream]);
 
   useEffect(() => {
     if (activeTrades.length === 0) return;
@@ -1212,9 +1393,88 @@ const ForexTradingPanel = ({
               />
               🎯 1-Minute Scalp Mode
             </label>
+
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#cbd5e1', fontSize: '13px', fontWeight: '600', cursor: 'pointer', marginBottom: '12px' }}>
+              <input
+                type="checkbox"
+                checked={binaryModeActive}
+                onChange={(e) => setBinaryModeActive(e.target.checked)}
+                style={{
+                  width: '16px',
+                  height: '16px',
+                  cursor: 'pointer',
+                  accentColor: '#f59e0b'
+                }}
+              />
+              💫 Binary Mode
+            </label>
           </div>
+
+          {binaryModeActive && (
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px', paddingLeft: '24px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={selectedBinaryStrategies.includes('RSI_STOCHASTIC')}
+                  onChange={(e) => {
+                    let newStrategies;
+                    if (e.target.checked) {
+                      newStrategies = [...selectedBinaryStrategies, 'RSI_STOCHASTIC'];
+                    } else {
+                      newStrategies = selectedBinaryStrategies.filter(s => s !== 'RSI_STOCHASTIC');
+                    }
+                    if (newStrategies.length === 0) newStrategies = ['RSI_STOCHASTIC'];
+                    setSelectedBinaryStrategies(newStrategies);
+                  }}
+                  style={{
+                    width: '14px',
+                    height: '14px',
+                    cursor: 'pointer',
+                    accentColor: '#8b5cf6'
+                  }}
+                />
+                <span style={{
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: selectedBinaryStrategies.includes('RSI_STOCHASTIC') ? '#8b5cf6' : '#94a3b8'
+                }}>
+                  RSI+Stoch
+                </span>
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={selectedBinaryStrategies.includes('ADX')}
+                  onChange={(e) => {
+                    let newStrategies;
+                    if (e.target.checked) {
+                      newStrategies = [...selectedBinaryStrategies, 'ADX'];
+                    } else {
+                      newStrategies = selectedBinaryStrategies.filter(s => s !== 'ADX');
+                    }
+                    if (newStrategies.length === 0) newStrategies = ['ADX'];
+                    setSelectedBinaryStrategies(newStrategies);
+                  }}
+                  style={{
+                    width: '14px',
+                    height: '14px',
+                    cursor: 'pointer',
+                    accentColor: '#06b6d4'
+                  }}
+                />
+                <span style={{
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: selectedBinaryStrategies.includes('ADX') ? '#06b6d4' : '#94a3b8'
+                }}>
+                  ADX
+                </span>
+              </label>
+            </div>
+          )}
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: binaryModeActive ? 'repeat(4, 1fr)' : 'repeat(5, 1fr)', gap: '16px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginBottom: '8px' }}>Confidence Threshold</label>
               <input
@@ -1229,19 +1489,21 @@ const ForexTradingPanel = ({
               <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>{(settings.confidenceThreshold * 100).toFixed(0)}%</span>
             </div>
 
-            <div>
-              <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginBottom: '8px' }}>Candle Confirmation</label>
-              <input
-                type="number"
-                min="1"
-                max="5"
-                step="1"
-                value={settings.candleConfirmationCount}
-                onChange={(e) => setSettings(prev => ({ ...prev, candleConfirmationCount: parseInt(e.target.value) }))}
-                style={styles.numberInput}
-              />
-              <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>{settings.candleConfirmationCount} candle{settings.candleConfirmationCount !== 1 ? 's' : ''}</span>
-            </div>
+            {!binaryModeActive && (
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginBottom: '8px' }}>Candle Confirmation</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="5"
+                  step="1"
+                  value={settings.candleConfirmationCount}
+                  onChange={(e) => setSettings(prev => ({ ...prev, candleConfirmationCount: parseInt(e.target.value) }))}
+                  style={styles.numberInput}
+                />
+                <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>{settings.candleConfirmationCount} candle{settings.candleConfirmationCount !== 1 ? 's' : ''}</span>
+              </div>
+            )}
 
             <div>
               <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginBottom: '8px' }}>Account Equity ($)</label>
@@ -1269,19 +1531,6 @@ const ForexTradingPanel = ({
                 style={styles.numberInput}
               />
               <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>{settings.riskPercentage.toFixed(1)}%</span>
-            </div>
-
-
-            <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#cbd5e1', fontSize: '13px', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={settings.useDynamicPositionSizing}
-                  onChange={(e) => setSettings(prev => ({ ...prev, useDynamicPositionSizing: e.target.checked }))}
-                  style={{ cursor: 'pointer' }}
-                />
-                📊 Dynamic Sizing
-              </label>
             </div>
 
             <div>
@@ -1313,47 +1562,7 @@ const ForexTradingPanel = ({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginTop: '16px' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginBottom: '8px' }}>Max Order Size</label>
-              <input
-                type="number"
-                min="50"
-                max="10000"
-                step="50"
-                value={settings.maxOrderSize}
-                onChange={(e) => setSettings(prev => ({ ...prev, maxOrderSize: parseFloat(e.target.value) }))}
-                style={styles.numberInput}
-              />
-              <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>{settings.maxOrderSize} units</span>
-            </div>
 
-            <div>
-              <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginBottom: '8px' }}>Min Order Size</label>
-              <input
-                type="number"
-                min="10"
-                max="500"
-                step="10"
-                value={settings.minOrderSize}
-                onChange={(e) => setSettings(prev => ({ ...prev, minOrderSize: parseFloat(e.target.value) }))}
-                style={styles.numberInput}
-              />
-              <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>{settings.minOrderSize} units</span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#cbd5e1', fontSize: '13px', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={settings.autoExecute}
-                  onChange={(e) => setSettings(prev => ({ ...prev, autoExecute: e.target.checked }))}
-                  style={{ cursor: 'pointer' }}
-                />
-                🤖 Auto Execute
-              </label>
-            </div>
-          </div>
 
 
         </div>

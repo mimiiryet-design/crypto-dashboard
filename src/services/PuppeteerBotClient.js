@@ -14,6 +14,7 @@
 import { TradeHistoryManager } from './TradeHistoryManager.js';
 import { RetryManager } from './RetryManager.js';
 import { getConnectionManager } from './UnifiedConnectionManager.js';
+import { optimizedMarketDataService } from './OptimizedMarketDataService.js';
 
 // Bot state constants
 export const BOT_STATES = {
@@ -165,6 +166,18 @@ export class PuppeteerBotClient {
    */
   isOperational() {
     return this.state === BOT_STATES.READY && this.botReady && this.isConnected;
+  }
+
+  /**
+   * Convert symbol to Binance format (no hyphens)
+   * Required because Puppeteer bot backend expects Binance format
+   */
+  _convertSymbolToBinanceFormat(symbol) {
+    if (!symbol) return symbol;
+    if (symbol.includes('-')) {
+      return symbol.replace(/-/g, '');
+    }
+    return symbol;
   }
 
   /**
@@ -417,23 +430,26 @@ export class PuppeteerBotClient {
 
       const { symbol, direction, tradeDirection, confidence, durationMs, expiresAt } = signal;
       
+      console.log('[PuppeteerBotClient] ✅ Signal destructured');
+      console.log('[PuppeteerBotClient]    - Original Symbol:', symbol);
+      
+      const binanceFormattedSymbol = this._convertSymbolToBinanceFormat(symbol);
+      console.log('[PuppeteerBotClient]    - Converted Symbol (for backend):', binanceFormattedSymbol);
+      console.log('[PuppeteerBotClient]    - Direction:', direction);
+      console.log('[PuppeteerBotClient]    - Trade Direction:', tradeDirection);
+      console.log('[PuppeteerBotClient]    - Confidence:', (confidence * 100).toFixed(1) + '%');
+      console.log('[PuppeteerBotClient]    - Account:', accountType);
+      
       // Log signal trade attempt
       const tradeLog = this.tradeHistory.logTrade({
         direction: tradeDirection || direction,
-        symbol,
-        tradeSize: 3, // Default trade size for signals
+        symbol: binanceFormattedSymbol,
+        tradeSize: 3,
         confidence: confidence || 0.5,
         accountType,
         status: 'pending'
       });
       tradeId = tradeLog.id;
-      
-      console.log('[PuppeteerBotClient] ✅ Signal destructured');
-      console.log('[PuppeteerBotClient]    - Symbol:', symbol);
-      console.log('[PuppeteerBotClient]    - Direction:', direction);
-      console.log('[PuppeteerBotClient]    - Trade Direction:', tradeDirection);
-      console.log('[PuppeteerBotClient]    - Confidence:', (confidence * 100).toFixed(1) + '%');
-      console.log('[PuppeteerBotClient]    - Account:', accountType);
       
       // Calculate trade duration in seconds
       const durationSeconds = durationMs ? Math.round(durationMs / 1000) : 300; // Default 5 minutes
@@ -442,7 +458,7 @@ export class PuppeteerBotClient {
       
       // Prepare request body
       const requestBody = {
-        symbol,
+        symbol: binanceFormattedSymbol,
         direction: tradeDirection || direction,
         confidence,
         durationSeconds,

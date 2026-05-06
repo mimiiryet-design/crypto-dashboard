@@ -26,7 +26,7 @@ export class ApiKeyManager {
         baseUrl: 'https://rest.coinapi.io/v1',
         rateLimit: 100, // requests per day for free tier
         requiresKey: true,
-        testEndpoint: '/exchangerate/BTC/USD',
+        testEndpoint: '/exchangerate/BTC/USDT',
         features: ['market_data', 'historical', 'real_time', 'trading'],
         description: 'Professional API with comprehensive data'
       },

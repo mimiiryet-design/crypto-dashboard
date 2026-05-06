@@ -129,19 +129,19 @@ export const validateTradingParams = (params) => {
  */
 export const validateSymbol = (symbol) => {
   if (!symbol || typeof symbol !== 'string') {
-    return { isValid: false, sanitized: 'BTCUSDT' }; // Default to BTC if invalid
+    return { isValid: false, sanitized: 'BTC-USDT' }; // Default to BTC if invalid
   }
 
-  // Remove any HTML tags and special characters
+  // Remove any HTML tags and special characters (keep hyphen for Coinbase format)
   const sanitized = symbol
     .replace(/<[^>]*>/g, '')
-    .replace(/[^\w]/g, '')
+    .replace(/[^\w-]/g, '')
     .toUpperCase();
 
   // Ensure it ends with a common trading pair
   if (!sanitized.endsWith('USDT') && !sanitized.endsWith('USD') && 
       !sanitized.endsWith('BTC') && !sanitized.endsWith('ETH')) {
-    return { isValid: false, sanitized: sanitized + 'USDT' };
+    return { isValid: false, sanitized: sanitized.includes('-') ? sanitized + 'USDT' : sanitized + 'USDT' };
   }
 
   return { isValid: true, sanitized };

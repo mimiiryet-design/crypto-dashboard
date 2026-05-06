@@ -88,28 +88,7 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('sync', (event) => {
   console.log('[Service Worker] Background sync event:', event.tag);
-
-  if (event.tag === 'sync-bot-data') {
-    event.waitUntil(
-      fetch('/api/binance/api/v3/ticker/24hr?symbol=BTCUSDT')
-        .then(response => response.json())
-        .then(data => {
-          console.log('[Service Worker] Synced bot data:', data);
-          self.clients.matchAll().then(clients => {
-            clients.forEach(client => {
-              client.postMessage({
-                type: 'BACKGROUND_SYNC_COMPLETE',
-                data: data
-              });
-            });
-          });
-        })
-        .catch(err => {
-          console.error('[Service Worker] Sync failed:', err);
-          throw err;
-        })
-    );
-  }
+  
 });
 
 const MONITORING_STATE = {
@@ -128,8 +107,16 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   } else if (type === 'START_BACKGROUND_MONITORING') {
     console.log('[Service Worker] Starting background monitoring:', payload);
+    
+    // Always clear existing interval first to prevent duplicates
+    if (MONITORING_STATE.intervalId) {
+      clearInterval(MONITORING_STATE.intervalId);
+      MONITORING_STATE.intervalId = null;
+    }
+    
     MONITORING_STATE.symbols = payload.symbols || [];
     MONITORING_STATE.allowedConditions = payload.allowedConditions || { FAVORABLE: true, NEUTRAL: false, UNFAVORABLE: false };
+    MONITORING_STATE.checkInterval = payload.checkInterval || 10000;
     MONITORING_STATE.active = true;
     MONITORING_STATE.port = event.ports[0];
 
@@ -140,15 +127,11 @@ self.addEventListener('message', (event) => {
       MONITORING_STATE.port.start();
     }
 
-    if (MONITORING_STATE.intervalId) {
-      clearInterval(MONITORING_STATE.intervalId);
-    }
-
     MONITORING_STATE.intervalId = setInterval(() => {
       checkMarketConditions();
     }, MONITORING_STATE.checkInterval);
 
-    console.log('[Service Worker] Background monitoring started with interval:', MONITORING_STATE.checkInterval, 'port:', !!MONITORING_STATE.port);
+    console.log('[Service Worker] Background monitoring started with interval:', MONITORING_STATE.checkInterval, 'ms, port:', !!MONITORING_STATE.port);
   } else if (type === 'STOP_BACKGROUND_MONITORING') {
     console.log('[Service Worker] Stopping background monitoring');
     MONITORING_STATE.active = false;
@@ -174,7 +157,7 @@ async function checkMarketConditions() {
 
     for (const symbol of MONITORING_STATE.symbols) {
       try {
-        const response = await fetch(`/api/binance/api/v3/ticker/24hr?symbol=${symbol}`);
+        const response = await fetch(`http://localhost:3001/api/binance/api/v3/ticker/24hr?symbol=${symbol}`);
         if (!response.ok) continue;
 
         const data = await response.json();

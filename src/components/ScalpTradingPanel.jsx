@@ -9,9 +9,12 @@ import { SmartOrderExecutor } from '../services/SmartOrderExecutor';
 import { WinStreakScaling } from '../services/WinStreakScaling';
 import { PatternMemoryFilter } from '../services/PatternMemoryFilter';
 import { convertSymbolToSimpleForex } from '../utils/SymbolConverter';
+import { getSelectedTimeframes, getSelectedProfile } from '../services/MultiTimeframeSettingsProvider';
+import { MultiTimeframeConfirmation } from '../services/MultiTimeframeConfirmation';
+import { MarketRegimeFilter } from '../services/MarketRegimeFilter';
 import axios from 'axios';
 
-const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
+const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTC-USDT' }) => {
   const [activeTab, setActiveTab] = useState('signals');
   const [signals, setSignals] = useState([]);
   const [activeTrades, setActiveTrades] = useState([]);
@@ -60,6 +63,8 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
   const smartOrderRef = useRef(new SmartOrderExecutor({ debug: true }));
   const winStreakRef = useRef(new WinStreakScaling({ baseSize: 0.008, debug: true }));
   const patternFilterRef = useRef(new PatternMemoryFilter({ debug: true }));
+  const multiTimeframeRef = useRef(new MultiTimeframeConfirmation());
+  const regimeFilterRef = useRef(new MarketRegimeFilter({ debug: true, enabled: true }));
   const scalpSystemRef = useRef(null);
   const tradeHistoryRef = useRef(null);
   const signalCounterRef = useRef(0);
@@ -67,12 +72,20 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
   const tradeSyncIntervalRef = useRef(null);
   const exitMonitorIntervalRef = useRef(null);
   const executedSignalsRef = useRef(new Set());
+  const lastSignalTimeRef = useRef({});
+  const signalTypeCountRef = useRef({});
 
 
   // Initialize services and fetch symbols
   useEffect(() => {
     const init = async () => {
       try {
+        // Ensure SCALP profile is set with correct timeframes
+        const currentProfile = getSelectedProfile();
+        if (currentProfile === 'SCALP') {
+          console.log(`✅ [ScalpTradingPanel] SCALP profile confirmed. Timeframes: ${getSelectedTimeframes().join(' → ')}`);
+        }
+        
         // Initialize Enhanced Scalp System with ML
         if (settings.enableML) {
           scalpSystemRef.current = new EnhancedComprehensiveScalpSystem({
@@ -89,6 +102,9 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
           });
         }
         
+        // Initialize multi-timeframe confirmation
+        multiTimeframeRef.current.startCleanupTimer();
+        
         // Fetch available symbols and remove duplicates
         const symbols = await marketDataRef.current.getAvailableSymbols();
         const uniqueSymbols = [...new Set(symbols.map(s => s.toUpperCase()))];
@@ -100,7 +116,7 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
           setAvailableSymbols([...new Set(popular.map(s => s.toUpperCase()))]);
         }
         
-        console.log('✅ ScalpTradingPanel initialized with ML support');
+        console.log('✅ ScalpTradingPanel initialized with ML support and multi-timeframe confirmation');
       } catch (error) {
         console.error('Failed to initialize ScalpTradingPanel:', error);
         // Fallback to popular symbols
@@ -113,6 +129,9 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
     return () => {
       if (marketDataRef.current) {
         marketDataRef.current.cleanup();
+      }
+      if (multiTimeframeRef.current) {
+        multiTimeframeRef.current.stopCleanupTimer();
       }
       if (tradeSyncIntervalRef.current) {
         clearInterval(tradeSyncIntervalRef.current);
@@ -156,17 +175,61 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
 
     console.log('▶️  [ScalpTradingPanel] Starting trading loop for', symbols);
 
+    let lastLoggedTimeframes = null;
     const interval = setInterval(async () => {
       try {
+        // Get configured timeframes from scalp profile
+        const selectedTimeframes = getSelectedTimeframes();
+        const profile = getSelectedProfile();
+        
+        // Log when timeframes change
+        const timeframesStr = selectedTimeframes.join(',');
+        if (timeframesStr !== lastLoggedTimeframes) {
+          console.log(`📊 [ScalpTradingPanel] Timeframes changed: ${timeframesStr} (Profile: ${profile})`);
+          lastLoggedTimeframes = timeframesStr;
+        }
+        
+        // Debug logging for timeframes
+        if (selectedTimeframes.length === 1 && selectedTimeframes[0] === '1m') {
+          console.warn(`⚠️  [ScalpTradingPanel] WARNING: Only 1m timeframe detected! Expected 3 timeframes. Profile: ${profile}, Timeframes:`, selectedTimeframes);
+        }
+        
         for (const sym of symbols) {
-          const priceData = await marketDataRef.current.getHistoricalDataOptimized(sym, '1m', 100);
+          // Fetch data for all configured timeframes
+          const timeframeDataMap = {};
+          let priceData1m = null;
+          
+          for (const timeframe of selectedTimeframes) {
+            try {
+              const data = await marketDataRef.current.getHistoricalDataOptimized(sym, timeframe, 100);
+              if (data && data.length > 0) {
+                timeframeDataMap[timeframe] = data;
+                // Store 1m data separately for signal generation
+                if (timeframe === '1m') {
+                  priceData1m = data;
+                }
+              }
+            } catch (err) {
+              console.warn(`⚠️  [ScalpTradingPanel] Failed to fetch ${timeframe} data for ${sym}:`, err.message);
+            }
+          }
+          
+          // Update multi-timeframe confirmation cache
+          await multiTimeframeRef.current.updateCandles(sym);
+          
+          // Use 1m data for signal generation if available, otherwise use first available timeframe
+          const priceData = priceData1m || Object.values(timeframeDataMap)[0];
+          
           if (!priceData || priceData.length === 0) {
-            console.warn(`⚠️  [ScalpTradingPanel] No price data for ${sym}`);
+            console.warn(`⚠️  [ScalpTradingPanel] No price data for ${sym} in any timeframe`);
             continue;
           }
 
           const latestPrice = priceData[priceData.length - 1].close;
           setCurrentPrices(prev => ({ ...prev, [sym]: latestPrice }));
+          
+          // Log fetched timeframes for debugging
+          console.log(`📊 [ScalpTradingPanel] Fetched ${selectedTimeframes.join(' → ')} for ${sym} (Profile: ${profile})`);
 
           const newSignals = scalpSignalsRef.current.generateAllSignals(priceData, sym);
           
@@ -175,29 +238,79 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
           console.log(`📊 [ScalpTradingPanel] Generated ${newSignals.length} signals for ${sym} (threshold: ${settings.confidenceThreshold * 100}%)`);
           
           if (newSignals.length > 0) {
+            const regimeData = regimeFilterRef.current.analyzeRegime(priceData);
+            console.log(`🔍 [Regime] ${regimeData.regime} (ADX: ${regimeData.adx.toFixed(1)}, Vol: ${regimeData.volatility.toFixed(3)})`);
+            
             let filteredSignals = newSignals
               .filter(s => s.confidence >= settings.confidenceThreshold)
+              .filter(s => regimeFilterRef.current.filterSignal(s, regimeData.regime))
               .map(s => ({ ...s, symbol: sym, priceAtSignal: latestPriceForSignals }));
             
             filteredSignals = removeConflictingSignals(filteredSignals);
-            console.log(`✅ [ScalpTradingPanel] Filtered to ${filteredSignals.length} signals above threshold for ${sym}`);
+            
+            // ✅ MULTI-TIMEFRAME CONFIRMATION GATE - Validate signals against mandatory timeframes
+            const confirmedSignals = [];
+            for (const signal of filteredSignals) {
+              try {
+                const confirmation = await multiTimeframeRef.current.confirmSignal(sym, signal.direction);
+                
+                if (confirmation.confirmed) {
+                  confirmedSignals.push({
+                    ...signal,
+                    mtfScore: confirmation.score,
+                    mtfBreakdown: confirmation.breakdown,
+                    mtfAlignment: `${confirmation.alignedCount}/${confirmation.mandatoryTimeframes?.length || 'N/A'}`
+                  });
+                  console.log(`✅ [MTF Gate] ${signal.type} ${signal.direction.toUpperCase()} APPROVED | ${confirmation.alignedCount}/${confirmation.mandatoryTimeframes?.length} timeframes aligned | Reason: ${confirmation.reason}`);
+                } else {
+                  console.log(`🚫 [MTF Gate] ${signal.type} ${signal.direction.toUpperCase()} BLOCKED | Reason: ${confirmation.reason}`);
+                  setStats(prev => ({
+                    ...prev,
+                    failedSignals: prev.failedSignals + 1
+                  }));
+                }
+              } catch (mtfError) {
+                console.warn(`⚠️  [MTF Gate] Error checking ${signal.type}: ${mtfError.message}, allowing signal through`);
+                confirmedSignals.push(signal);
+              }
+            }
+            
+            filteredSignals = confirmedSignals;
+            
+            filteredSignals = filteredSignals.filter(s => {
+              const now = Date.now();
+              const key = `${s.type}-${s.symbol}-${s.direction}`;
+              const lastTime = lastSignalTimeRef.current[key] || 0;
+              const typeCount = signalTypeCountRef.current[key] || 0;
+              
+              if (now - lastTime < 3000 || typeCount >= 2) {
+                return false;
+              }
+              
+              lastSignalTimeRef.current[key] = now;
+              signalTypeCountRef.current[key] = typeCount + 1;
+              
+              setTimeout(() => {
+                signalTypeCountRef.current[key] = Math.max(0, (signalTypeCountRef.current[key] || 1) - 1);
+              }, 10000);
+              
+              return true;
+            });
+            
+            console.log(`✅ [ScalpTradingPanel] Filtered to ${filteredSignals.length} signals after MTF+regime+dedup for ${sym}`);
             
             setSignals(prev => {
               const now = Date.now();
-              // ✅ SCALP TRADING: Allow duplicate signal TYPES for same symbol+direction
-              // Multiple signals (ADX breakout + Volume surge + ML pattern) for same symbol = more trade opportunities
               const deduped = filteredSignals.map(signal => ({ 
                 ...signal, 
                 _timestamp: now,
                 id: `${signal.type}-${signal.symbol}-${signal.direction}-${Date.now()}-${Math.random()}`
               }));
               
-              // ✅ Filter old signals (older than 15 seconds for faster signal refresh in scalp trades)
-              const recentPrev = prev.filter(s => (now - (s._timestamp || now)) < 15000);
+              const recentPrev = prev.filter(s => (now - (s._timestamp || now)) < 10000);
               const merged = [...deduped, ...recentPrev];
               
-              // ✅ Increased max signals from 10 to 20 for better scalp trading signal flow
-              return removeConflictingSignals(merged).slice(0, 20);
+              return removeConflictingSignals(merged).slice(0, 10);
             });
 
             setSignalHistory(prev => {
@@ -218,22 +331,18 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
               
               const allSignals = [...newEntries, ...prev];
               
-              // ✅ Apply max signals per type limit
-              if (settings.maxSignalsPerType < 100) {
-                const typeCounts = new Map();
-                const limited = [];
-                
-                for (const signal of allSignals) {
-                  const count = typeCounts.get(signal.type) || 0;
-                  if (count < settings.maxSignalsPerType) {
-                    limited.push(signal);
-                    typeCounts.set(signal.type, count + 1);
-                  }
+              const typeCounts = new Map();
+              const limited = [];
+              
+              for (const signal of allSignals) {
+                const count = typeCounts.get(signal.type) || 0;
+                if (count < Math.min(3, settings.maxSignalsPerType)) {
+                  limited.push(signal);
+                  typeCounts.set(signal.type, count + 1);
                 }
-                return limited;
               }
               
-              return allSignals.slice(0, 300); // Allow up to 300 total signals when maxSignalsPerType is 100
+              return limited.slice(0, 50);
             });
 
             setStats(prev => ({
@@ -413,8 +522,8 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
         symbol: sym,
         direction: signal.direction.toLowerCase(),
         confidence: finalConfidence,
-        durationSeconds: signal.durationSeconds || 300,
-        expiresAt: new Date(Date.now() + 5 * 60000).toISOString(),
+        durationSeconds: signal.durationSeconds || 10,
+        expiresAt: new Date(Date.now() + 10000).toISOString(),
         accountType: 'demo',
         timestamp: new Date().toISOString(),
         source: 'scalp_trading_panel',
@@ -553,7 +662,7 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
     const profitLoss = trade.direction === 'buy' 
       ? priceDifference * trade.size 
       : -priceDifference * trade.size;
-    const profitLossPercent = ((priceDifference / trade.entryPrice) * 100);
+    const profitLossPercent = trade.entryPrice > 0 ? ((priceDifference / trade.entryPrice) * 100) : 0;
     const won = profitLoss > 0;
 
     const closedTrade = {
@@ -601,6 +710,7 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
   // Keep multiple signals of the SAME direction
   const removeConflictingSignals = (signals) => {
     const symbolDirectionMap = {};
+    const symbolConfidenceMap = {};
     const result = [];
     
     signals.forEach(signal => {
@@ -608,22 +718,24 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
       
       if (!symbolDirectionMap[key]) {
         symbolDirectionMap[key] = signal.direction;
+        symbolConfidenceMap[key] = signal.confidence;
         result.push(signal);
       } else if (symbolDirectionMap[key] === signal.direction) {
         result.push(signal);
       } else {
-        const higher = signal.confidence > symbolDirectionMap[`${key}_confidence`] ? signal.direction : symbolDirectionMap[key];
-        const lower = higher === signal.direction ? symbolDirectionMap[key] : signal.direction;
+        const prevConfidence = symbolConfidenceMap[key] || 0;
+        const currentIsHigher = signal.confidence > prevConfidence;
         
-        if (higher === signal.direction) {
+        if (currentIsHigher) {
           result.push(signal);
+          const oldDir = symbolDirectionMap[key];
           symbolDirectionMap[key] = signal.direction;
-          console.log(`⚠️  Conflicting directions for ${key}: Removed ${lower.toUpperCase()}, kept ${signal.direction.toUpperCase()} (${(signal.confidence * 100).toFixed(0)}% conf)`);
+          symbolConfidenceMap[key] = signal.confidence;
+          console.log(`⚠️  Conflicting directions for ${key}: Removed ${oldDir?.toUpperCase()}, kept ${signal.direction.toUpperCase()} (${(signal.confidence * 100).toFixed(0)}% conf)`);
         } else {
-          console.log(`⚠️  Conflicting directions for ${key}: Kept ${symbolDirectionMap[key].toUpperCase()}, discarded ${signal.direction.toUpperCase()} (${(signal.confidence * 100).toFixed(0)}% conf)`);
+          console.log(`⚠️  Conflicting directions for ${key}: Kept ${symbolDirectionMap[key]?.toUpperCase()}, discarded ${signal.direction.toUpperCase()} (${(signal.confidence * 100).toFixed(0)}% conf)`);
         }
       }
-      symbolDirectionMap[`${key}_confidence`] = signal.confidence;
     });
     
     return result;
@@ -1138,6 +1250,11 @@ const ScalpTradingPanel = ({ symbol: parentSymbol = 'BTCUSDT' }) => {
                         <div style={{ fontSize: '12px', color: '#94a3b8' }}>
                           <div>Trigger: {signal.trigger}</div>
                           <div style={{ marginTop: '4px' }}>{signal.reasoning}</div>
+                          {signal.mtfAlignment && (
+                            <div style={{ marginTop: '6px', fontSize: '11px', color: '#4ade80', fontWeight: '600' }}>
+                              ✅ MTF Confirmed: {signal.mtfAlignment} timeframes aligned (Score: {(signal.mtfScore * 100).toFixed(0)}%)
+                            </div>
+                          )}
                         </div>
                       </div>
                       <button

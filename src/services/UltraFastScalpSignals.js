@@ -22,11 +22,16 @@
  * 8. Volume Surge (momentum confirmation)
  */
 
+import { getADXSettings } from './MultiTimeframeSettingsProvider';
+
 export class UltraFastScalpSignals {
   constructor(config = {}) {
     this.signals = [];
     this.debug = config.debug || true;
     this.maxSignalsPerType = config.maxSignalsPerType || 3;
+    
+    // 🎯 Early ADX state tracking (symbol -> { hasFired, lastADX, direction })
+    this.adxFiredState = {};
     
     // ⚡ Performance optimization
     this.performanceStats = {
@@ -53,10 +58,10 @@ export class UltraFastScalpSignals {
       cciExtremeLow: -120,
       cciExtremeHigh: 120,
       
-      // ADX: Trend strength
+      // ADX: Trend strength (1m scalping needs higher thresholds)
       adxWeak: 25,
-      adxStrong: 35,
-      adxVeryStrong: 45,
+      adxStrong: 40,  // Increased from 35 to avoid chasing 1m peaks
+      adxVeryStrong: 50,  // Increased from 45 for clearer trends
       
       // ATR: Volatility
       atrMultiplier: 1.8,
@@ -125,7 +130,7 @@ export class UltraFastScalpSignals {
       this.generateStochasticSignals(closes, symbol);              // <5ms
       this.generateWilliamsPercentRSignals(closes, highs, lows, symbol); // <5ms
       this.generateCCISignals(closes, highs, lows, symbol);        // <5ms
-      this.generateADXSignals(closes, highs, lows, symbol);        // <5ms
+      this.generateADXSignals(closes, highs, lows, volumes, symbol);        // <5ms (now with volume confirmation)
       this.generatePriceActionSignals(closes, highs, lows, symbol); // <10ms
       this.generateMomentumExhaustionSignals(closes, symbol);      // <5ms
       this.generateVolumeSurgeSignals(closes, volumes, symbol);    // <5ms
@@ -324,54 +329,127 @@ export class UltraFastScalpSignals {
 
   /**
    * SIGNAL 4: ADX (Average Directional Index)
-   * Detects strong directional breakouts
+   * Detects strong directional breakouts with momentum, DI crossover, and volume confirmation
    */
-  generateADXSignals(closes, highs, lows, symbol) {
+  generateADXSignals(closes, highs, lows, volumes, symbol) {
     if (closes.length < 30) return;
 
     try {
       const adx = this.calculateADX(closes, highs, lows, 14);
-      if (!adx || !adx.adx || adx.adx.length < 2) return;
+      if (!adx || !adx.adx || adx.adx.length < 3) return;
 
       const adxCurrent = adx.adx[adx.adx.length - 1];
       const adxPrev = adx.adx[adx.adx.length - 2];
+      const adxPrevPrev = adx.adx[adx.adx.length - 3];
+      
       const di_plus = adx.di_plus ? adx.di_plus[adx.di_plus.length - 1] : 0;
       const di_minus = adx.di_minus ? adx.di_minus[adx.di_minus.length - 1] : 0;
+      const di_plus_prev = adx.di_plus && adx.di_plus.length > 1 ? adx.di_plus[adx.di_plus.length - 2] : 0;
+      const di_minus_prev = adx.di_minus && adx.di_minus.length > 1 ? adx.di_minus[adx.di_minus.length - 2] : 0;
 
-      // 📈 STRONG UPTREND BREAKOUT
-      if (adxCurrent > this.thresholds.adxStrong && 
-          adxPrev <= this.thresholds.adxStrong &&
-          di_plus > di_minus) {
+      const adxRising = adxCurrent > adxPrev && adxPrev > adxPrevPrev;
+      const adxStrengthOK = adxCurrent > this.thresholds.adxStrong;
+      const adxVeryStrong = adxCurrent > this.thresholds.adxVeryStrong;
+
+      const avgVolume = volumes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+      const currentVolume = volumes[volumes.length - 1];
+      const volumeOK = currentVolume > avgVolume * 1.2;
+
+      const diPlusCrossedAbove = di_plus > di_minus && di_plus_prev <= di_minus_prev && (di_plus - di_minus) > 2;
+      const diMinusCrossedAbove = di_minus > di_plus && di_minus_prev <= di_plus_prev && (di_minus - di_plus) > 2;
+
+      // Get early ADX settings
+      const adxSettings = getADXSettings();
+      const earlyADXEnabled = adxSettings?.enableEarlyADX !== false;
+      const earlyThreshold = adxSettings?.earlyADXThreshold || 25;
+      const adxUpperBound = adxSettings?.adxUpperBound || 40;
+
+      // Initialize state for this symbol if needed
+      if (!this.adxFiredState[symbol]) {
+        this.adxFiredState[symbol] = { buyFired: false, sellFired: false, lastADX: 0 };
+      }
+
+      const state = this.adxFiredState[symbol];
+
+      // Check for pullback to reset state (ADX dropped below early threshold)
+      if (adxCurrent < earlyThreshold) {
+        if (state.buyFired || state.sellFired) {
+          console.log(`🔄 [ADX] Reset ${symbol}: ADX pullback from ${state.lastADX.toFixed(1)} to ${adxCurrent.toFixed(1)}, ready for new signal`);
+          state.buyFired = false;
+          state.sellFired = false;
+        }
+      }
+
+      state.lastADX = adxCurrent;
+
+      if (earlyADXEnabled && adxRising && adxCurrent >= earlyThreshold && adxCurrent <= adxUpperBound) {
+        // 🚀 EARLY UPTREND DETECTION (fires once in range, resets on pullback)
+        if (diPlusCrossedAbove && !state.buyFired && volumeOK) {
+          this.signals.push({
+            type: 'adx_early_uptrend',
+            direction: 'buy',
+            confidence: 0.78,
+            strength: 'high',
+            trigger: `Early ADX Uptrend (${adxCurrent.toFixed(0)})`,
+            reasoning: `ADX rising in early zone ${earlyThreshold}-${adxUpperBound}: ${adxCurrent.toFixed(1)} | +DI crossed above -DI | Catches trend 5-10 candles sooner`,
+            indicators: { adx: adxCurrent.toFixed(2), earlyZone: `${earlyThreshold}-${adxUpperBound}`, volumeRatio: (currentVolume / avgVolume).toFixed(2) },
+            responseTime: '<5ms',
+            symbol,
+            generatedAt: Date.now()
+          });
+          state.buyFired = true;
+          console.log(`🚀 [ADX] Early BUY signal for ${symbol} at ADX=${adxCurrent.toFixed(1)}`);
+        }
+
+        // 🚀 EARLY DOWNTREND DETECTION (fires once in range, resets on pullback)
+        if (diMinusCrossedAbove && !state.sellFired && volumeOK) {
+          this.signals.push({
+            type: 'adx_early_downtrend',
+            direction: 'sell',
+            confidence: 0.78,
+            strength: 'high',
+            trigger: `Early ADX Downtrend (${adxCurrent.toFixed(0)})`,
+            reasoning: `ADX rising in early zone ${earlyThreshold}-${adxUpperBound}: ${adxCurrent.toFixed(1)} | -DI crossed above +DI | Catches trend 5-10 candles sooner`,
+            indicators: { adx: adxCurrent.toFixed(2), earlyZone: `${earlyThreshold}-${adxUpperBound}`, volumeRatio: (currentVolume / avgVolume).toFixed(2) },
+            responseTime: '<5ms',
+            symbol,
+            generatedAt: Date.now()
+          });
+          state.sellFired = true;
+          console.log(`🚀 [ADX] Early SELL signal for ${symbol} at ADX=${adxCurrent.toFixed(1)}`);
+        }
+      } else if (!earlyADXEnabled && adxStrengthOK && adxRising && diPlusCrossedAbove && volumeOK) {
+        // Standard ADX breakout (when early mode disabled)
         this.signals.push({
           type: 'adx_uptrend_breakout',
           direction: 'buy',
-          confidence: this.signalWeights.adx_breakout,
-          strength: 'very_high',
-          trigger: 'ADX Strong Uptrend Breakout',
-          reasoning: `ADX=${adxCurrent.toFixed(1)} entering strong trend with +DI > -DI`,
-          indicators: { adx: adxCurrent.toFixed(2), diPlus: di_plus.toFixed(2), diMinus: di_minus.toFixed(2) },
+          confidence: adxVeryStrong ? 0.85 : this.signalWeights.adx_breakout,
+          strength: adxVeryStrong ? 'very_high' : 'high',
+          trigger: adxVeryStrong ? 'ADX Very Strong Uptrend (+50+)' : 'ADX Strong Uptrend Breakout',
+          reasoning: `ADX=${adxCurrent.toFixed(1)} (momentum: ${adxRising ? 'rising' : 'stable'}) | +DI=${di_plus.toFixed(1)} crossed above -DI=${di_minus.toFixed(1)} | Volume: ${(currentVolume / avgVolume).toFixed(2)}x avg`,
+          indicators: { adx: adxCurrent.toFixed(2), adxMomentum: adxRising ? 'rising' : 'stable', diPlus: di_plus.toFixed(2), diMinus: di_minus.toFixed(2), volumeRatio: (currentVolume / avgVolume).toFixed(2) },
+          responseTime: '<5ms',
+          symbol,
+          generatedAt: Date.now()
+        });
+      } else if (!earlyADXEnabled && adxStrengthOK && adxRising && diMinusCrossedAbove && volumeOK) {
+        this.signals.push({
+          type: 'adx_downtrend_breakout',
+          direction: 'sell',
+          confidence: adxVeryStrong ? 0.85 : this.signalWeights.adx_breakout,
+          strength: adxVeryStrong ? 'very_high' : 'high',
+          trigger: adxVeryStrong ? 'ADX Very Strong Downtrend (+50+)' : 'ADX Strong Downtrend Breakout',
+          reasoning: `ADX=${adxCurrent.toFixed(1)} (momentum: ${adxRising ? 'rising' : 'stable'}) | -DI=${di_minus.toFixed(1)} crossed above +DI=${di_plus.toFixed(1)} | Volume: ${(currentVolume / avgVolume).toFixed(2)}x avg`,
+          indicators: { adx: adxCurrent.toFixed(2), adxMomentum: adxRising ? 'rising' : 'stable', diPlus: di_plus.toFixed(2), diMinus: di_minus.toFixed(2), volumeRatio: (currentVolume / avgVolume).toFixed(2) },
           responseTime: '<5ms',
           symbol,
           generatedAt: Date.now()
         });
       }
 
-      // 📉 STRONG DOWNTREND BREAKOUT
-      if (adxCurrent > this.thresholds.adxStrong && 
-          adxPrev <= this.thresholds.adxStrong &&
-          di_minus > di_plus) {
-        this.signals.push({
-          type: 'adx_downtrend_breakout',
-          direction: 'sell',
-          confidence: this.signalWeights.adx_breakout,
-          strength: 'very_high',
-          trigger: 'ADX Strong Downtrend Breakout',
-          reasoning: `ADX=${adxCurrent.toFixed(1)} entering strong trend with -DI > +DI`,
-          indicators: { adx: adxCurrent.toFixed(2), diPlus: di_plus.toFixed(2), diMinus: di_minus.toFixed(2) },
-          responseTime: '<5ms',
-          symbol,
-          generatedAt: Date.now()
-        });
+      // 🔄 TREND EXHAUSTION WARNING (ADX declining = trend weakening)
+      if (adxCurrent < adxPrev && adxPrev < adxPrevPrev && adxCurrent > this.thresholds.adxStrong) {
+        console.log(`⚠️ [ADX] Trend exhaustion detected for ${symbol}: ADX declining from ${adxPrevPrev.toFixed(1)} → ${adxCurrent.toFixed(1)}`);
       }
     } catch (e) {
       console.warn('[⚡ ADX] Error:', e.message);
